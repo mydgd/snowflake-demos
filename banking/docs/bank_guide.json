@@ -1,0 +1,112 @@
+{
+ "title": "Snow Bank Control Tower — Retail Banking Demo Guide",
+ "eyebrow": "Retail banking · Snowflake end-to-end demo",
+ "subtitle": "A 16-branch, 64-ATM Turkish retail bank run live on Snowflake: streaming card, ATM and transfer events with fraud flags, ML forecasting of ATM cash and product demand with what-if simulation, a branch digital twin, forecast-driven CIT cash replenishment and CoWork, a Cortex Agent that answers in English or Turkish.",
+ "accent": {"light": "#8a6a12", "dark": "#e8c25a"},
+ "sources": ["banking/sql/01_schema_and_dimensions.sql", "banking/sql/02_daily_fact.sql", "banking/sql/03_state_traffic_twin.sql", "banking/sql/04_analytic_views.sql", "banking/sql/05_streaming_procedure.sql", "banking/sql/06_forecasting_and_actions.sql", "banking/sql/07_semantic_view_and_agent.sql", "banking/Machine Learning/banking_forecasting.ipynb", "banking/bank-demo-app"],
+ "facts": [
+  {"k": "App", "v": "Open Snow Bank Control Tower", "href": "https://f4bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"},
+  {"k": "Schema", "v": "DEMO.BANKING"},
+  {"k": "Agent (CoWork)", "v": "DEMO.BANKING.BANKING_AGENT"},
+  {"k": "Data", "v": "16 branches · 64 ATMs · 70 products · 1.19M daily rows (2024 → yesterday)"},
+  {"k": "Languages", "v": "English / Türkçe (header switch)"}
+ ],
+ "layers": [
+  {"name": "Sources (synthetic)", "items": [
+   {"title": "Master data", "detail": "Branches in 16 Turkish cities with real coordinates, 4 ATMs per branch (lobby, drive-through, mall, metro), 70 products with fee, rate and rate elasticity, calendar with Bayrams, paydays and the central-bank policy-rate path, campaigns and 30k customers.", "objects": ["BRANCHES", "ATMS", "PRODUCTS", "CALENDAR", "CAMPAIGNS", "CUSTOMERS"]},
+   {"title": "History", "detail": "Daily branch × product activity with trend, weekday, payday, Bayram, Black Friday, rate sensitivity and campaign lift; daily ATM withdrawals; hourly branch footfall with wait times; 180-day ATM cash history.", "objects": ["DAILY_BANKING", "ATM_WITHDRAWALS", "BRANCH_FOOTFALL", "ATM_CASH_HISTORY"]}
+  ]},
+  {"name": "Live in Snowflake", "items": [
+   {"title": "Event stream", "detail": "Stored procedure called by the app every 5 s while it is open: card purchases, ATM withdrawals, transfers, bill payments and FX trades with a fraud score; ATM cash drawdown; branch-zone sensors with alerts.", "objects": ["SP_STREAM_BANKING_EVENTS", "LIVE_TRANSACTIONS", "LIVE_ZONE_SENSORS"]},
+   {"title": "Current state", "detail": "Cash position per ATM and the digital-twin branch floor plan.", "objects": ["ATM_CASH", "BRANCH_ZONES", "V_ATM_CASH_STATUS"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "ATM cash forecast", "detail": "SNOWFLAKE.ML.FORECAST, 20 series (region × ATM location type) with payday, Bayram-eve, Bayram, holiday and weekend features; 60-day backtest WAPE ≈ 6%.", "objects": ["ATM_CASH_MODEL", "FORECAST_ATM_RESULTS", "FORECAST_ATM_BACKTEST"]},
+   {"title": "Product demand forecast", "detail": "10 product-category series with campaign uplift and policy-rate features; backtest WAPE 2–8%.", "objects": ["PRODUCT_DEMAND_MODEL", "FORECAST_PRODUCT_RESULTS", "FORECAST_PRODUCT_BACKTEST", "FORECAST_FEATURE_IMPORTANCE"]},
+   {"title": "Cash replenishment plan", "detail": "Forecast allocated to each ATM → days to cash-out, recommended CIT load, URGENT/SOON/OK.", "objects": ["CASH_REPLENISHMENT_PLAN"]},
+   {"title": "Governed semantics + agent", "detail": "Semantic view over activity, ATM cash, forecasts, plan and live fraud; Cortex Agent with Cortex Analyst + charts.", "objects": ["BANKING_SV", "BANKING_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Next.js on Snowflake App Runtime", "detail": "Command Center, Performance, ATM Cash, Forecast Lab, Digital Twin, CoWork popup + page. Owner's-rights queries, EN/TR.", "objects": ["DEMO.BANKING.BANKING_DEMO_APP"]},
+   {"title": "Write-back", "detail": "Approve CIT cash orders from the ATM Cash page.", "objects": ["CASH_ORDERS"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Command Center", "proves": "Live card, ATM and transfer volume rolling in with fraud flags lighting up, revenue vs last year with Bayram markers, branch map of Türkiye sized by revenue and coloured by growth.", "feature": "App-driven streaming · Snowflake App Runtime"},
+  {"page": "Digital Twin", "proves": "A branch mirrored live: waiting-queue pressure, ATM-lobby cash bar, vault temperature, fraud spikes at Card Services, 30-minute replay and the branch's ATMs with cash levels.", "feature": "Live tables + SQL in the app"},
+  {"page": "ATM Cash", "proves": "Withdrawals at risk before the next CIT run, days of cash per ATM, and a forecast-driven queue you approve with one click — orders land in CASH_ORDERS.", "feature": "ML-driven action plan · write-back to Snowflake"},
+  {"page": "Performance", "proves": "Fees + NII year over year, product mix, policy rate vs loan and deposit originations, campaign lift and branch footfall heat strip.", "feature": "Governed analytics on one copy of the data"},
+  {"page": "Forecast Lab", "proves": "Two ML forecasts with intervals; pull levers (Bayram rush, CIT delay, lean cash, rate cut/hike, campaign) and see service level, declined withdrawals, idle-cash cost, new accounts and NII recompute instantly.", "feature": "SNOWFLAKE.ML.FORECAST · feature importance · what-if"},
+  {"page": "CoWork", "proves": "Ask in English or Turkish; get the number, insights, a chart and the SQL it ran on the semantic view.", "feature": "Cortex Agent · Cortex Analyst · semantic view"}
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to babysit, and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds (paused when the tab is hidden).",
+   "The route fires SP_STREAM_BANKING_EVENTS (15–35 transactions per tick) without waiting, throttled to one batch every 4 s however many tabs are open.",
+   "Each batch draws down ATM cash (with occasional CIT auto-refill) and writes one sensor snapshot per branch zone, with rule-based alerts: waiting queue ≥ 10, ATM cash < 15%, vault > 25 °C, fraud score > 0.85.",
+   "Live tables are trimmed automatically: 24 h of transactions, 30 min of sensor snapshots."
+  ]
+ },
+ "objects": [
+  {"type": "Table", "name": "DEMO.BANKING.DAILY_BANKING", "purpose": "1.19M rows of branch × product × day: transactions, new accounts, volume, fee income, NII"},
+  {"type": "Table", "name": "DEMO.BANKING.ATM_WITHDRAWALS", "purpose": "Daily cash withdrawn per ATM (forecast target)"},
+  {"type": "Table", "name": "DEMO.BANKING.ATM_CASH", "purpose": "Current cash, capacity, safety and reorder point per ATM"},
+  {"type": "View", "name": "DEMO.BANKING.V_BANKING_ENRICHED", "purpose": "Activity joined to branches, products and calendar"},
+  {"type": "View", "name": "DEMO.BANKING.V_ATM_CASH_STATUS", "purpose": "Days of cash, cash status, withdrawals at risk, idle-cash cost"},
+  {"type": "Table", "name": "DEMO.BANKING.BRANCH_ZONES", "purpose": "Digital-twin floor plan: 13 zones per branch"},
+  {"type": "Procedure", "name": "DEMO.BANKING.SP_STREAM_BANKING_EVENTS", "purpose": "Live event generator called by the app"},
+  {"type": "Table", "name": "DEMO.BANKING.LIVE_TRANSACTIONS", "purpose": "Rolling 24 h of live transactions with fraud score"},
+  {"type": "Table", "name": "DEMO.BANKING.LIVE_ZONE_SENSORS", "purpose": "Rolling 30 min of branch-zone sensor snapshots and alerts"},
+  {"type": "ML model", "name": "DEMO.BANKING.ATM_CASH_MODEL", "purpose": "Multi-series ATM cash forecast"},
+  {"type": "ML model", "name": "DEMO.BANKING.PRODUCT_DEMAND_MODEL", "purpose": "Multi-series product demand forecast with rate + campaign features"},
+  {"type": "Table", "name": "DEMO.BANKING.CASH_REPLENISHMENT_PLAN", "purpose": "Forecast-driven CIT loads per ATM with priority"},
+  {"type": "Table", "name": "DEMO.BANKING.CASH_ORDERS", "purpose": "Cash orders approved from the app"},
+  {"type": "Semantic view", "name": "DEMO.BANKING.BANKING_SV", "purpose": "Governed metrics for CoWork"},
+  {"type": "Agent", "name": "DEMO.BANKING.BANKING_AGENT", "purpose": "CoWork: Cortex Analyst + charts"},
+  {"type": "App", "name": "DEMO.BANKING.BANKING_DEMO_APP", "purpose": "Snow Bank Control Tower (Next.js on Snowflake App Runtime)"},
+  {"type": "Notebook", "name": "banking/Machine Learning/banking_forecasting.ipynb", "purpose": "EDA, training, backtest, forecast and cash plan"}
+ ],
+ "script": {
+  "duration": "About 12 minutes. Open the app 5 minutes early so the stream has a few minutes of history.",
+  "prep": [
+   "Open the app and check that LIVE is on (gold pill) and the volume counter is moving.",
+   "Pick the language for the audience with the EN | TR switch.",
+   "Warm up CoWork with one question (the first answer takes about 20–30 s).",
+   "Optional: open the forecasting notebook in a second tab."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook", "click": "Command Center: point at the giant number and the ticker.", "say": "This is live. Every 5 seconds Snowflake generates card swipes, ATM withdrawals and transfers from 16 branches and 64 ATMs, and it only runs while this screen is open.", "proof": "Real time without a separate streaming stack"},
+   {"time": "1:00", "title": "Fraud in the stream", "click": "Wait for a coral row with a shield icon in the ticker.", "say": "Every transaction carries a fraud score. Anything above 0.85 is flagged as it arrives and raises an alert at that branch.", "proof": "Scoring and alerting on the same live table"},
+   {"time": "1:45", "title": "Context", "click": "Revenue vs last year chart, then the branch map.", "say": "History and live are the same data: last year's line, Bayram spikes, and every branch sized by revenue and coloured by growth.", "proof": "One copy of the data for history and live"},
+   {"time": "2:30", "title": "Digital twin", "click": "Click a branch with an alert on the map, then the ATM Lobby zone.", "say": "This is the branch floor, mirrored from queue tickets, vault sensors and ATM cash. The lobby is pulsing because its emptiest ATM is under 15%.", "proof": "Operational twin built on SQL tables"},
+   {"time": "3:30", "title": "Replay", "click": "Drag the 30-minute replay slider, then click LIVE.", "say": "Every snapshot is kept, so you can rewind the last half hour and see when the waiting queue built up.", "proof": "Time travel on live operational data"},
+   {"time": "4:15", "title": "Act on cash", "click": "ATM Cash → Urgent → tick the top rows → Approve cash orders.", "say": "These ATMs will run dry before the armoured truck can arrive. One click dispatches CIT orders, written straight into Snowflake.", "proof": "Write-back: rows land in DEMO.BANKING.CASH_ORDERS"},
+   {"time": "5:30", "title": "Performance", "click": "Performance → policy rate vs originations; set Category = Loans.", "say": "As the policy rate fell from 50% to 31%, loan originations climbed and time-deposit openings slowed. Every filter is governed SQL.", "proof": "Interactive BI in the same app"},
+   {"time": "6:30", "title": "Forecast Lab: cash", "click": "Forecast Lab → ATM cash → presets Bayram rush, then CIT disruption, then Lean cash.", "say": "This is Snowflake ML with a 6% backtest error, trained on paydays and Bayram eves. The Bayram rush turns customers away, and lean cash saves carrying cost at a visible service-level cost.", "proof": "What-if on governed forecasts in seconds"},
+   {"time": "8:00", "title": "Forecast Lab: rates", "click": "Switch to Product demand → Loans → Rate cut −250 bp, then Deposits → Rate hike.", "say": "Shock the central-bank rate and watch new accounts, fee income and net interest income move, using elasticities learned from three years of history.", "proof": "Policy-rate scenario planning"},
+   {"time": "9:15", "title": "CoWork in English", "click": "Open Ask CoWork (bottom right): 'Which ATMs will run out of cash first and how much should we load?'", "say": "Plain English over the semantic view, with the answer, a recommended action and the SQL it ran.", "proof": "Cortex Agent on governed semantics"},
+   {"time": "10:30", "title": "CoWork in Turkish", "click": "Switch to TR and ask: 'Son 24 saatte kanala göre kaç şüpheli işlem var?'", "say": "Same agent, same governed metrics, answering in Turkish.", "proof": "Multilingual, no extra model work"},
+   {"time": "11:30", "title": "Close", "click": "Back to the Command Center.", "say": "From card swipe to forecast to CIT dispatch to conversation, on one platform with no data movement.", "proof": "One governed platform"}
+  ],
+  "questions": [
+   {"en": "Which ATMs will run out of cash first and how much should we load?", "tr": "Hangi ATM'lerde nakit ilk önce bitecek ve ne kadar yüklemeliyiz?"},
+   {"en": "How did new loan originations change as the policy rate fell?", "tr": "Politika faizi düşerken yeni kredi kullandırımları nasıl değişti?"},
+   {"en": "Compare ATM withdrawals on Bayram Eve vs a normal day by location type", "tr": "Arife günü ATM çekimlerini konum tipine göre normal bir günle karşılaştır"},
+   {"en": "Top 5 branches by fee income in the last 90 days", "tr": "Son 90 günde ücret gelirine göre ilk 5 şube"},
+   {"en": "How many flagged transactions in the last 24 hours by channel?", "tr": "Son 24 saatte kanala göre kaç şüpheli işlem var?", "note": "Uses the live table, so the answer changes during the demo"},
+   {"en": "Show the forecast ATM cash demand for the next 30 days by region", "tr": "Önümüzdeki 30 gün için bölgelere göre tahmini ATM nakit talebini göster"}
+  ],
+  "faq": [
+   {"q": "Is this real streaming?", "a": "The demo generates events with a stored procedure on demand. In production the same tables are fed by Snowpipe Streaming, Kafka or Openflow from the card switch, ATM monitoring and core banking, and the app and analytics do not change."},
+   {"q": "How accurate is the forecast?", "a": "A 60-day holdout backtest gives a WAPE of about 6% for ATM cash and 2–8% for product demand. The WAPE is printed on every forecast chart, and the notebook shows the backtest."},
+   {"q": "Is customer data secure?", "a": "Everything stays inside Snowflake RBAC. The app runs queries with owner's rights on a governed schema, the agent sees only the semantic view, and masking or row-access policies apply unchanged to PII such as card numbers. All demo data is synthetic."},
+   {"q": "Where does the app run?", "a": "On Snowflake App Runtime: a container service inside the account, deployed from the workspace with one command. There is no external hosting and no copy of the data."},
+   {"q": "What does it cost?", "a": "An X-Small warehouse for queries while the app is open, one small app container, and Cortex credits per CoWork question. The stream stops when the tab is hidden or LIVE is off."},
+   {"q": "Could this run real fraud models?", "a": "Yes. Replace the synthetic fraud score with a Snowpark ML or Model Registry model scored in the same stream, with no change to the app."}
+  ],
+  "close": "Snow Bank just went from live card and ATM signals to forecast, simulation, CIT dispatch and conversation, on one governed platform with no data movement. Which of these would you want on your own data first?"
+ },
+ "footer": "Snow Bank is fictional and all data is synthetic. Rebuild from banking/sql/01–07 and the forecasting notebook."
+}

@@ -1,0 +1,465 @@
+{
+ "title": "Snow Factory Control Tower — Manufacturing Demo Guide",
+ "eyebrow": "Manufacturing · SAP + IoT on Snowflake",
+ "subtitle": "A discrete manufacturer with 4 plants, 12 lines and 48 machines, run live on Snowflake: SAP ERP data (PP, QM, PM, MM) and non-SAP IoT machine telemetry combined in one governed platform, with ML forecasting, ML predictive maintenance (XGBoost in the Model Registry) with a 3D equipment explorer, what-if simulation, a plant digital twin and CoWork, a Cortex Agent.",
+ "accent": {
+  "light": "#a85400",
+  "dark": "#ffa31a"
+ },
+ "sources": [
+  "manufacturing/sql/01_schema_and_sap_master.sql",
+  "manufacturing/sql/02_production_confirmations.sql",
+  "manufacturing/sql/03_sap_mm_qm_pm_and_iot.sql",
+  "manufacturing/sql/04_harmonised_views.sql",
+  "manufacturing/sql/05_streaming_procedure.sql",
+  "manufacturing/sql/06_forecasting_and_action_plan.sql",
+  "manufacturing/sql/07_semantic_view_and_agent.sql",
+  "manufacturing/sql/08_predictive_maintenance.sql",
+  "manufacturing/Machine Learning/mfg_forecasting.ipynb",
+  "manufacturing/Machine Learning/mfg_predictive_maintenance.ipynb"
+ ],
+ "facts": [
+  {
+   "k": "App",
+   "v": "Open Snow Factory Control Tower",
+   "href": "https://n3bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"
+  },
+  {
+   "k": "Schema",
+   "v": "DEMO.MANUFACTURING"
+  },
+  {
+   "k": "Agent",
+   "v": "DEMO.MANUFACTURING.MFG_AGENT (CoWork)"
+  },
+  {
+   "k": "Semantic view",
+   "v": "DEMO.MANUFACTURING.MFG_SV"
+  },
+  {
+   "k": "Warehouse",
+   "v": "ADAPTIVE_WH"
+  }
+ ],
+ "layers": [
+  {
+   "name": "Sources: SAP + non-SAP (synthetic)",
+   "items": [
+    {
+     "title": "SAP master data",
+     "detail": "Plants, work centres (lines), equipment with alarm limits, materials (HALB/FERT/ROH) and a simplified BOM. SAP table and field names are kept (WERKS, ARBPL, EQUNR, MATNR).",
+     "objects": [
+      "SAP_T001W",
+      "SAP_CRHD",
+      "SAP_EQUI",
+      "SAP_MARA",
+      "SAP_STPO"
+     ]
+    },
+    {
+     "title": "SAP transactions",
+     "detail": "Production confirmations and orders (PP), inspection lots (QM), maintenance orders (PM), stock and goods movements (MM).",
+     "objects": [
+      "SAP_AFRU",
+      "SAP_AFKO",
+      "SAP_QALS",
+      "SAP_AUFK",
+      "SAP_MARD",
+      "SAP_MSEG"
+     ]
+    },
+    {
+     "title": "IoT (non-SAP)",
+     "detail": "OPC-UA/MQTT edge-gateway device registry mapped to SAP EQUNR, plus 30 days of hourly raw JSON telemetry in a VARIANT column.",
+     "objects": [
+      "IOT_DEVICE_REGISTRY",
+      "IOT_MACHINE_TELEMETRY",
+      "IOT_DAILY_FEATURES"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Harmonised + live",
+   "items": [
+    {
+     "title": "Harmonised views",
+     "detail": "SAP and IoT joined into business views: OEE per line and day, machine health (IoT condition + SAP PM history), and defect rate next to vibration.",
+     "objects": [
+      "V_PRODUCTION_ENRICHED",
+      "V_LINE_OEE_DAILY",
+      "V_IOT_TELEMETRY",
+      "V_MACHINE_HEALTH",
+      "V_QUALITY_VS_IOT",
+      "V_RAW_MATERIAL_STATUS"
+     ]
+    },
+    {
+     "title": "App-driven stream",
+     "detail": "SP_STREAM_MFG_EVENTS writes one JSON reading per machine, in-line quality checks, stock consumption and a zone snapshot every 5 seconds while the app is open.",
+     "objects": [
+      "SP_STREAM_MFG_EVENTS",
+      "LIVE_MACHINE_TELEMETRY",
+      "LIVE_QUALITY_CHECKS",
+      "LIVE_ZONE_STATUS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AI & ML",
+   "items": [
+    {
+     "title": "ML forecast",
+     "detail": "SNOWFLAKE.ML.FORECAST trained on 12 line series with calendar features. A 60-day backtest scores WAPE between 7.7% and 11.7% per line.",
+     "objects": [
+      "MFG_DEMAND_MODEL",
+      "FORECAST_RESULTS",
+      "FORECAST_BACKTEST",
+      "FORECAST_FEATURE_IMPORTANCE"
+     ]
+    },
+    {
+     "title": "Predictive maintenance model",
+     "detail": "XGBoost classifier trained on 2 years of daily IoT features, with SAP PM01 breakdown orders as labels. Registered in the Model Registry with SHAP explainability and scored from Python or SQL (MODEL(...)!PREDICT_PROBA). On the last 6 months: AUC 0.86, 83% precision at the alert threshold, and 72% of breakdowns caught a median 5 days early.",
+     "objects": [
+      "MFG_FAILURE_MODEL",
+      "PDM_TRAINING_SET",
+      "PDM_PREDICTIONS",
+      "PDM_COMPONENT_HEALTH",
+      "PDM_RISK_HISTORY"
+     ]
+    },
+    {
+     "title": "Action plan",
+     "detail": "Forecast vs demonstrated capacity per line, combined with IoT machine health, gives a recommended action and a priority.",
+     "objects": [
+      "PRODUCTION_ACTION_PLAN"
+     ]
+    },
+    {
+     "title": "Semantic view + agent",
+     "detail": "One governed semantic layer over SAP and IoT data, and a Cortex Agent shown as CoWork in the app.",
+     "objects": [
+      "MFG_SV",
+      "MFG_AGENT"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snowflake App",
+   "items": [
+    {
+     "title": "Snow Factory Control Tower",
+     "detail": "A Next.js app on Snowflake App Runtime with an EN | TR switch. It writes maintenance notifications back to PM_NOTIFICATIONS, ready for outbound integration to SAP PM.",
+     "objects": [
+      "MFG_DEMO_APP",
+      "PM_NOTIFICATIONS"
+     ]
+    }
+   ]
+  }
+ ],
+ "flow": [
+  {
+   "page": "Command Center",
+   "proves": "A live parts counter from IoT sensors, a telemetry ticker, OEE, scrap and downtime KPIs from SAP, a plant map coloured by machine risk, and live alerts.",
+   "feature": "App-driven streaming · VARIANT JSON · SAP + IoT join"
+  },
+  {
+   "page": "Production",
+   "proves": "Bursa Stamping & Welding runs at about 67% OEE against an 85% target. The availability trend and the vibration-vs-defect scatter (IoT x SAP QM) show the cause.",
+   "feature": "Harmonised views · governed metrics"
+  },
+  {
+   "page": "Maintenance",
+   "proves": "3 machines are at risk: high IoT vibration and overdue SAP preventive maintenance. Tick them and raise SAP PM notifications, written to Snowflake.",
+   "feature": "Write-back from the app · owner's-rights SQL"
+  },
+  {
+   "page": "Predictive",
+   "proves": "The ML model ranks all 48 machines by 7-day breakdown probability and shows the SHAP reasons. The 3D explorer shows which part is failing, live: hotspots glow by component health and the machine shakes with its real vibration.",
+   "feature": "Snowflake ML · Model Registry · SHAP · three.js"
+  },
+  {
+   "page": "Forecast Lab",
+   "proves": "A 90-day ML forecast per line. Presets such as order surge, postponed maintenance and supplier delay show the backlog and its value; the recovery plan shows the fix.",
+   "feature": "SNOWFLAKE.ML.FORECAST · in-app simulation"
+  },
+  {
+   "page": "Digital Twin",
+   "proves": "Plant floor with 12 zones, each SAP machine lit by its live IoT signal, pulsing alerts, stock fill and the raw JSON payload.",
+   "feature": "Live tables · semi-structured data"
+  },
+  {
+   "page": "CoWork",
+   "proves": "Ask in English or Turkish. The answer combines SAP and IoT data through the semantic view and shows the SQL.",
+   "feature": "Cortex Agent · semantic view"
+  }
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to look after, and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds. Polling pauses when the tab is hidden.",
+   "The server calls DEMO.MANUFACTURING.SP_STREAM_MFG_EVENTS at most once every 4 seconds and does not wait for it. Each call writes 48 IoT JSON readings (the three degrading machines stay hot), 10–25 quality checks, raw-material consumption on SAP_MARD and one status row per twin zone.",
+   "Alerts are computed inline: overheating when temperature is above the equipment limit, a vibration anomaly above 7.1 mm/s (ISO 10816), and a line stop when a machine stops.",
+   "Live tables trim themselves: 2 hours of telemetry, 24 hours of quality checks, 30 minutes of zone status. In production the same tables would be fed by Openflow, Kafka or Snowpipe Streaming, and the SAP tables by an SAP connector."
+  ]
+ },
+ "objects": [
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_AFRU",
+   "purpose": "88.6K production confirmations (line × material × day, 2024 to yesterday): planned, good and scrap quantity, run and downtime minutes"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_EQUI",
+   "purpose": "48 machines with manufacturer, line, twin zone and alarm limits"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_QALS",
+   "purpose": "10K inspection lots with usage decision (A/R) and defect codes"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_AUFK",
+   "purpose": "1.4K maintenance orders: PM02 preventive and PM01 breakdowns"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_MARD",
+   "purpose": "Raw material stock per plant with safety stock and reorder point"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.IOT_MACHINE_TELEMETRY",
+   "purpose": "34.5K raw JSON payloads (VARIANT) from edge gateways"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.V_MACHINE_HEALTH",
+   "purpose": "Hero view: IoT condition + SAP PM history → health score, risk, failure probability, action"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.V_LINE_OEE_DAILY",
+   "purpose": "Availability × performance × quality per line and day"
+  },
+  {
+   "type": "Procedure",
+   "name": "DEMO.MANUFACTURING.SP_STREAM_MFG_EVENTS",
+   "purpose": "Live IoT, quality and zone stream, called by the app"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.IOT_DAILY_FEATURES",
+   "purpose": "2 years of daily IoT condition per machine (≈50K rows), with sensor drift before SAP breakdowns"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.PDM_TRAINING_SET",
+   "purpose": "Features + 7-day trends + label FAIL_NEXT_7D from SAP PM01"
+  },
+  {
+   "type": "Model",
+   "name": "DEMO.MANUFACTURING.MFG_FAILURE_MODEL",
+   "purpose": "XGBoost V1 in the Model Registry (PREDICT_PROBA, EXPLAIN)"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PDM_PREDICTIONS",
+   "purpose": "Today's failure probability, risk band and top 3 SHAP drivers per machine"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PDM_COMPONENT_HEALTH",
+   "purpose": "Component health and 3D hotspot positions for the equipment explorer"
+  },
+  {
+   "type": "Model",
+   "name": "DEMO.MANUFACTURING.MFG_DEMAND_MODEL",
+   "purpose": "ML.FORECAST over 12 line series"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PRODUCTION_ACTION_PLAN",
+   "purpose": "30-day forecast vs capacity + machine health → priority and action"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PM_NOTIFICATIONS",
+   "purpose": "Maintenance notifications raised from the app (status OUTBOUND_TO_SAP)"
+  },
+  {
+   "type": "Semantic view",
+   "name": "DEMO.MANUFACTURING.MFG_SV",
+   "purpose": "10 logical tables: SAP production, quality, maintenance, stock, IoT health, forecast, plan"
+  },
+  {
+   "type": "Agent",
+   "name": "DEMO.MANUFACTURING.MFG_AGENT",
+   "purpose": "CoWork: text-to-SQL over MFG_SV + charts"
+  },
+  {
+   "type": "App",
+   "name": "DEMO.MANUFACTURING.MFG_DEMO_APP",
+   "purpose": "Snow Factory Control Tower (Next.js, Snowflake App Runtime)"
+  }
+ ],
+ "script": {
+  "duration": "About 14 minutes. Open the app 5 minutes early so the stream has a few minutes of history.",
+  "prep": [
+   "Open the app and check LIVE is on (amber pill) and the parts counter is moving.",
+   "Open the Maintenance page once. If a previous demo raised notifications, the at-risk machines show 'Notification sent' for 7 days; delete from DEMO.MANUFACTURING.PM_NOTIFICATIONS to reset.",
+   "Have the notebook manufacturing/Machine Learning/mfg_forecasting.ipynb open in a second tab for the ML question.",
+   "Set the language to TR beforehand if the audience is Turkish. The app, agent answers and data labels switch together.",
+   "Optional: show manufacturing/sql/04_harmonised_views.sql to prove the SAP + IoT join is plain SQL."
+  ],
+  "steps": [
+   {
+    "time": "0:00",
+    "title": "Hook",
+    "click": "Command Center: point at the giant parts counter and the IoT ticker.",
+    "say": "This is your shop floor live: 48 machines streaming JSON telemetry into Snowflake every 5 seconds, joined live to SAP equipment master data.",
+    "proof": "The ticker shows device IDs, temperature and vibration; the counter rolls."
+   },
+   {
+    "time": "1:00",
+    "title": "One platform",
+    "click": "Scroll to the 'One platform: SAP + non-SAP' panel and the KPI strip.",
+    "say": "OEE, scrap and downtime come from SAP production confirmations; machine risk comes from IoT; both are in the same governed tables.",
+    "proof": "The KPI hints show 'SAP AFRU' and '(IoT + SAP PM)'."
+   },
+   {
+    "time": "2:00",
+    "title": "Find the problem",
+    "click": "Production page: show the OEE-by-line bars, then the vibration-vs-defect scatter.",
+    "say": "Bursa Stamping is at 67% OEE against an 85% target; availability is the loss, and Izmir Machining shows that rising vibration goes with more defects.",
+    "proof": "Coral bar at the top; outlier points in the scatter."
+   },
+   {
+    "time": "3:30",
+    "title": "Map to twin",
+    "click": "Command Center plant map: click Bursa (coral). The digital twin opens.",
+    "say": "This is the Bursa plant mirrored from sensors. The press shop is pulsing because press 1000-2.1 is running at over 8 mm/s.",
+    "proof": "Pulsing Press Shop zone; click it to see the machine card and the raw JSON payload."
+   },
+   {
+    "time": "5:00",
+    "title": "Act: write back to SAP",
+    "click": "Maintenance page: tick the 3 at-risk machines, then 'Raise PM notification'.",
+    "say": "IoT says the bearing is going and SAP says preventive maintenance is 81 days overdue. One click creates the maintenance notification.",
+    "proof": "Green confirmation; rows are now in DEMO.MANUFACTURING.PM_NOTIFICATIONS with status OUTBOUND_TO_SAP."
+   },
+   {
+    "time": "6:00",
+    "title": "Predict the next failure",
+    "click": "Predictive tab: point at the KPI strip, click Hydraulic Press 1000-2.1, rotate the 3D model, click the red hotspot, then press Explode.",
+    "say": "An XGBoost model trained in Snowflake on IoT history, with SAP breakdowns as labels, says this press has a 99% chance of failing within 7 days. It's the main cylinder seals.",
+    "proof": "The component card shows health, the driving sensor's live value and the last SAP PM. The risk trend crosses the threshold."
+   },
+   {
+    "time": "7:30",
+    "title": "Plan ahead",
+    "click": "Scroll to the production action plan and the raw-material table.",
+    "say": "The ML forecast against capacity tells us which lines are URGENT and why: maintenance first, then extra shifts.",
+    "proof": "URGENT rows for Bursa and Ankara Stamping; stock-outs with value at risk."
+   },
+   {
+    "time": "8:30",
+    "title": "What-if",
+    "click": "Forecast Lab: choose Bursa Stamping & Welding, then the presets 'Export order surge', 'Postpone maintenance 3 weeks', then 'Recovery plan'.",
+    "say": "A forecast with 8–12% WAPE, trained in SQL. Watch the backlog value grow, and see what weekend shifts plus a speed-up recover.",
+    "proof": "The dark outcome panel changes instantly; shortfall bars appear and then shrink."
+   },
+   {
+    "time": "10:30",
+    "title": "Ask CoWork (EN)",
+    "click": "Open the floating 'Ask CoWork' popup and ask: 'Which line has the lowest OEE in the last 30 days and why?'",
+    "say": "The agent writes SQL over one semantic view that spans SAP and IoT, and explains the cause.",
+    "proof": "The answer names press 1000-2.1, its vibration and its overdue PM; open the SQL."
+   },
+   {
+    "time": "12:00",
+    "title": "Ask CoWork (TR)",
+    "click": "Switch to TR and ask: 'Hangi makineler risk altında ve son önleyici bakımları ne zamandı?'",
+    "say": "The same governed answer in Turkish, with no translation layer to maintain.",
+    "proof": "The answer and the UI are in Turkish."
+   },
+   {
+    "time": "13:00",
+    "title": "Close",
+    "click": "Back to the Command Center.",
+    "say": "Sensor and SAP transaction to forecast, action and conversation, on one platform.",
+    "proof": "The counter is still moving."
+   }
+  ],
+  "questions": [
+   {
+    "en": "Which line has the lowest OEE in the last 30 days and why?",
+    "tr": "Son 30 günde OEE’si en düşük hat hangisi ve neden?"
+   },
+   {
+    "en": "Which machines are at risk and when was their last preventive maintenance?",
+    "tr": "Hangi makineler risk altında ve son önleyici bakımları ne zamandı?"
+   },
+   {
+    "en": "Which machines will fail in the next 7 days and which component is at risk?",
+    "tr": "Önümüzdeki 7 günde hangi makineler arızalanacak ve hangi parça risk altında?"
+   },
+   {
+    "en": "Is there a link between vibration and defect rate on the Izmir Machining Line?",
+    "tr": "İzmir talaşlı imalat hattında titreşim ile hata oranı arasında ilişki var mı?"
+   },
+   {
+    "en": "Which lines are over capacity in the next 30 days?",
+    "tr": "Önümüzdeki 30 günde hangi hatlar kapasitenin üzerinde?"
+   },
+   {
+    "en": "Which raw materials are out of stock or critical by plant?",
+    "tr": "Fabrika bazında hangi hammaddeler tükendi veya kritik?"
+   },
+   {
+    "en": "What was the scrap cost by product family last month?",
+    "tr": "Geçen ay ürün ailesine göre hurda maliyeti ne kadardı?",
+    "note": "CoWork is read-only; raising notifications is done on the Maintenance page."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is this real SAP and real streaming?",
+    "a": "The data is synthetic but uses SAP table and field names. In production, SAP data lands through an SAP connector (for example SAP BDC zero-copy, Openflow or a replication partner), and IoT through Openflow, Kafka or Snowpipe Streaming. The views, app and agent do not change."
+   },
+   {
+    "q": "How accurate is the forecast?",
+    "a": "A 60-day holdout backtest gives WAPE between 7.7% and 11.7% per line. The notebook shows the backtest, the feature importance and the full SQL."
+   },
+   {
+    "q": "How good is the failure model, and is it explainable?",
+    "a": "On a 6-month holdout it reaches AUC 0.86 and 83% precision at the alert threshold, and it caught 72% of breakdowns a median 5 days early. Every prediction comes with SHAP contributions from the registry's built-in EXPLAIN function, mapped to components in the 3D view."
+   },
+   {
+    "q": "How is the semi-structured IoT data handled?",
+    "a": "Raw JSON is stored as-is in a VARIANT column and flattened with dot notation in V_IOT_TELEMETRY. No upfront schema is needed, and new sensor fields simply appear in the payload."
+   },
+   {
+    "q": "Security and RBAC?",
+    "a": "Everything stays inside Snowflake. The app uses owner's rights, and access is granted per role through the service role; the agent only sees what the semantic view exposes, under the caller's role."
+   },
+   {
+    "q": "Where does the app run?",
+    "a": "On Snowflake App Runtime in the customer's account, with no external hosting. It was deployed with one CLI command from the workspace."
+   },
+   {
+    "q": "What does it cost?",
+    "a": "The stream runs only while the app is open (one small procedure call every 5 seconds). Forecast training takes a few minutes on a small warehouse, and agent calls are billed per use."
+   }
+  ],
+  "close": "Snow Factory just went from shop-floor sensor and SAP transaction to forecast, simulation, maintenance action and conversation, on one governed platform, without moving data out of Snowflake."
+ },
+ "footer": "Snow Factory is fictional; all data is synthetic. Rebuild from manufacturing/sql/01–07 and the forecasting notebook."
+}

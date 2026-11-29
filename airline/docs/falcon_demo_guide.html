@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="snowflake-source" content="cortex-agent-authored" />
+<title>Falcon Airways Ops Center — Airline Demo Guide</title>
+<script type="application/json" id="snowflake-report-metadata">
+{
+ "generated": "2026-11-27",
+ "intent": "Demo flow, architecture and talk track for Falcon Airways Ops Center \u2014 Airline Demo Guide",
+ "dataSources": [
+  {
+   "type": "file",
+   "path": "airline/sql/01_schema_and_dimensions.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/02_daily_flights.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/03_schedule_gates_crew_twin.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/04_analytic_views.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/05_streaming_procedure.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/06_forecasting_and_capacity_plan.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/sql/07_semantic_view_and_agent.sql"
+  },
+  {
+   "type": "file",
+   "path": "airline/Machine Learning/falcon_forecasting.ipynb"
+  },
+  {
+   "type": "file",
+   "path": "airline/falcon-demo-app"
+  }
+ ],
+ "sections": [
+  {
+   "id": "architecture",
+   "title": "Architecture",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "flow",
+   "title": "Demo flow",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "live",
+   "title": "How live data works",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "objects",
+   "title": "Object inventory",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "prep",
+   "title": "Before you start",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "talk-track",
+   "title": "Talk track",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "questions",
+   "title": "CoWork questions",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "faq",
+   "title": "Likely questions",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "closing",
+   "title": "Close",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  }
+ ]
+}
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f5f4ef, #07090e);
+    --card: light-dark(#ffffff, #0f131c);
+    --line: light-dark(#dcd8cc, #1f2635);
+    --fg: light-dark(#15171c, #eef1f6);
+    --muted: light-dark(#5f6270, #8d95a8);
+    --accent: light-dark(#a8132a, #f2b84b);
+    --accent-fg: light-dark(#ffffff, #0b0e05);
+    --flow: light-dark(#0a8f80, #2ee6c5);
+    --risk: light-dark(#d23a1f, #ff6b4a);
+    --panel: #0b0f17;
+    --panel-fg: #eef1f6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: clamp(16px, 4vw, 32px); }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+  a { color: var(--accent); }
+  img, svg { max-width: 100%; height: auto; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; background: var(--panel); color: var(--panel-fg); padding: clamp(20px, 4vw, 36px); }
+  .hero::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(238,241,246,.14) 1px, transparent 1px); background-size: 18px 18px; pointer-events: none; }
+  .hero > * { position: relative; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #f2b84b; }
+  .hero h1 { font-size: clamp(26px, 4.5vw, 42px); margin-top: 8px; }
+  .hero p { color: rgba(238,241,246,.75); max-width: 820px; margin: 10px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 22px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; }
+  .facts dt { font-size: 12px; color: rgba(238,241,246,.6); }
+  .facts dd { margin: 2px 0 0; font-weight: 650; word-break: break-word; }
+  .facts a { color: #f2b84b; }
+  .tabs { display: flex; gap: 6px; margin: 22px 0 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tabs button { font: inherit; font-weight: 650; padding: 10px 16px; border: 0; background: none; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role="tabpanel"][hidden] { display: none; }
+  section { margin: 0 0 28px; }
+  section > h2 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+  .arch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .layer { position: relative; padding: 10px 14px 10px; }
+  .layer + .layer { border-left: 1px dashed var(--line); }
+  .layer h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; }
+  .layer + .layer::before { content: "➜"; position: absolute; left: -10px; top: 6px; color: var(--accent); font-size: 16px; background: var(--card); }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: light-dark(#fbfaf6, #121826); }
+  .box strong { display: block; font-size: 14px; }
+  .box span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .box code { display: inline-block; font-size: 11.5px; margin: 4px 4px 0 0; padding: 1px 6px; border-radius: 6px; background: light-dark(#ebe8df, #1b2130); color: var(--fg); }
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-fg); font-weight: 800; font-size: 13px; margin-right: 8px; }
+  .card h3 { font-size: 16px; display: flex; align-items: center; }
+  .card p { margin: 8px 0 0; font-size: 14px; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 650; color: var(--flow); }
+  .callout { border-left: 4px solid var(--flow); background: var(--card); border-radius: 10px; padding: 14px 16px; }
+  .callout ul, .card ul { margin: 6px 0 0; padding-left: 20px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: light-dark(#f1efe8, #121826); }
+  tr:last-child td { border-bottom: 0; }
+  td code { font-size: 12.5px; }
+  .time { white-space: nowrap; font-weight: 700; color: var(--accent); }
+  .say { font-style: italic; }
+  .proof { color: var(--flow); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .check li { margin: 4px 0; }
+  .q { margin: 0 0 10px; }
+  .q b { display: block; }
+  .tr { color: var(--muted); }
+  .close { background: var(--panel); color: var(--panel-fg); border-radius: 16px; padding: 20px 22px; font-size: 16px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  @media print { .tabs { display: none; } [role="tabpanel"][hidden] { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" id="hero"></header>
+
+  <div class="tabs" role="tablist" aria-label="Guide sections">
+    <button type="button" role="tab" id="tab-flow" aria-controls="panel-flow" aria-selected="true">Flow &amp; Architecture</button>
+    <button type="button" role="tab" id="tab-script" aria-controls="panel-script" aria-selected="false" tabindex="-1">Demo Script</button>
+  </div>
+
+  <div role="tabpanel" id="panel-flow" aria-labelledby="tab-flow">
+    <section id="architecture"><h2>Architecture</h2><p class="sub">Everything runs inside Snowflake — left to right is how data becomes an answer and an action.</p><div class="arch" id="arch"></div></section>
+    <section id="flow"><h2>Demo flow</h2><p class="sub">The journey through the app — what each stop proves and which Snowflake capability is behind it.</p><div class="flow" id="flowcards"></div></section>
+    <section id="live"><h2 id="live-title"></h2><div class="callout" id="livebox"></div></section>
+    <section id="objects"><h2>Object inventory</h2><p class="sub">Real objects in the account — open any of them in Snowsight during Q&amp;A.</p><div class="table-wrap"><table><thead><tr><th>Type</th><th>Object</th><th>Purpose</th></tr></thead><tbody id="objrows"></tbody></table></div></section>
+  </div>
+
+  <div role="tabpanel" id="panel-script" aria-labelledby="tab-script" hidden>
+    <section id="prep"><h2>Before you start</h2><p class="sub" id="duration"></p><div class="card"><ul class="check" id="preplist"></ul></div></section>
+    <section id="talk-track"><h2>Talk track</h2><p class="sub">Click → say → land the proof point.</p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Step</th><th>Click</th><th>Say</th><th>Proof point</th></tr></thead><tbody id="steprows"></tbody></table></div></section>
+    <section id="questions"><h2>CoWork questions to ask live</h2><p class="sub">English and Turkish — switch the app language first for the Turkish ones.</p><div class="grid2" id="qlist"></div></section>
+    <section id="faq"><h2>Likely questions &amp; answers</h2><div class="grid2" id="faqlist"></div></section>
+    <section id="closing"><h2>Close</h2><div class="close" id="closetext"></div></section>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="demo-data">
+{
+ "title": "Falcon Airways Ops Center — Airline Demo Guide",
+ "eyebrow": "Airline · DXB hub · Snowflake end-to-end demo",
+ "subtitle": "A fictional Dubai-based airline run live on Snowflake: a streaming passenger journey and DXB terminal sensors, ML demand forecasting with what-if simulation, a DXB airport digital twin and real world route map, ops actions written back to Snowflake, and CoWork, a Cortex Agent that answers in English or Turkish.",
+ "accent": {
+  "light": "#a8132a",
+  "dark": "#f2b84b"
+ },
+ "sources": [
+  "airline/sql/01_schema_and_dimensions.sql",
+  "airline/sql/02_daily_flights.sql",
+  "airline/sql/03_schedule_gates_crew_twin.sql",
+  "airline/sql/04_analytic_views.sql",
+  "airline/sql/05_streaming_procedure.sql",
+  "airline/sql/06_forecasting_and_capacity_plan.sql",
+  "airline/sql/07_semantic_view_and_agent.sql",
+  "airline/Machine Learning/falcon_forecasting.ipynb",
+  "airline/falcon-demo-app"
+ ],
+ "facts": [
+  {
+   "k": "App",
+   "v": "Open Falcon Airways Ops Center",
+   "href": "https://b4bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"
+  },
+  {
+   "k": "Schema",
+   "v": "DEMO.AIRLINE"
+  },
+  {
+   "k": "Agent (CoWork)",
+   "v": "DEMO.AIRLINE.FALCON_AGENT"
+  },
+  {
+   "k": "Data",
+   "v": "DXB hub + 30 destinations · 73 daily departures · 95K route×cabin×day rows (2024 → yesterday)"
+  },
+  {
+   "k": "Languages",
+   "v": "English / Türkçe (header switch)"
+  }
+ ],
+ "layers": [
+  {
+   "name": "Sources (synthetic)",
+   "items": [
+    {
+     "title": "Network master data",
+     "detail": "DXB and 30 destinations with real IATA codes and coordinates, five fleet types (A380, 777-300ER, 787-9, A350-900, 737 MAX 8), routes with great-circle distance and frequency, cabins with fares and elasticity.",
+     "objects": [
+      "AIRPORTS",
+      "FLEET",
+      "ROUTES",
+      "CABINS"
+     ]
+    },
+    {
+     "title": "Dubai calendar",
+     "detail": "Ramadan, Eid al-Fitr, Eid al-Adha, UAE National Day, winter holidays, Dubai Shopping Festival, GITEX, Dubai Airshow, summer VFR wave, DXB temperature, fare promotions.",
+     "objects": [
+      "CALENDAR",
+      "FARE_PROMOTIONS"
+     ]
+    },
+    {
+     "title": "History",
+     "detail": "Daily seats, passengers, unconstrained demand (spill), revenue, fuel, delays and OTP per route × cabin; hourly DXB terminal traffic with the four banks; crew roster.",
+     "objects": [
+      "DAILY_FLIGHTS",
+      "HOURLY_TERMINAL_PAX",
+      "CREW_ROSTER"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Live in Snowflake",
+   "items": [
+    {
+     "title": "Today at DXB",
+     "detail": "Today's 138 departures and arrivals with gates, delays and booked passengers; gate positions and DXB zones (runways, Terminals 1 & 3, Concourses A–D).",
+     "objects": [
+      "FLIGHT_SCHEDULE",
+      "GATES",
+      "TERMINAL_ZONES"
+     ]
+    },
+    {
+     "title": "Stream",
+     "detail": "SP_STREAM_FALCON_EVENTS writes booking, check-in, security, bag and boarding scans plus one sensor reading per zone every 5 s while the app is open; it occasionally adds knock-on delays.",
+     "objects": [
+      "SP_STREAM_FALCON_EVENTS",
+      "LIVE_SCANS",
+      "LIVE_ZONE_SENSORS"
+     ]
+    },
+    {
+     "title": "Time-driven views",
+     "detail": "Flight status, map position, gate state and conflicts are computed from the clock and delays, so the board moves on its own.",
+     "objects": [
+      "V_FLIGHT_STATUS",
+      "V_GATE_STATUS",
+      "V_CREW_STATUS",
+      "V_FLIGHTS_ENRICHED"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AI & ML",
+   "items": [
+    {
+     "title": "Demand forecasting",
+     "detail": "SNOWFLAKE.ML.FORECAST, 18 series (region × cabin) on unconstrained demand with Dubai calendar features, 60-day backtest (WAPE 3–5%), 90-day forecast, feature importance.",
+     "objects": [
+      "FALCON_DEMAND_MODEL",
+      "FORECAST_RESULTS",
+      "FORECAST_BACKTEST",
+      "FORECAST_FEATURE_IMPORTANCE"
+     ]
+    },
+    {
+     "title": "Capacity plan",
+     "detail": "The forecast is allocated to routes and compared with seats: add frequency, upgauge, protect fares, downgauge.",
+     "objects": [
+      "CAPACITY_PLAN"
+     ]
+    },
+    {
+     "title": "CoWork",
+     "detail": "A semantic view over network, today's flights, crew, forecast and capacity plan; a Cortex Agent with text-to-SQL and charts.",
+     "objects": [
+      "FALCON_SV",
+      "FALCON_AGENT"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snowflake App",
+   "items": [
+    {
+     "title": "Falcon Airways Ops Center",
+     "detail": "Next.js on Snowflake App Runtime: Command Center, Network, Operations, Forecast Lab, Digital Twin, CoWork. EN/TR. Owner's-rights SQL with bound, allow-listed parameters.",
+     "objects": [
+      "FALCON_DEMO_APP"
+     ]
+    },
+    {
+     "title": "Write-back",
+     "detail": "Reassign a gate, call standby crew, approve capacity changes. Each action updates Snowflake and is logged.",
+     "objects": [
+      "OPS_ACTIONS"
+     ]
+    }
+   ]
+  }
+ ],
+ "flow": [
+  {
+   "page": "Command Center",
+   "proves": "Live booking revenue and passenger scans from DXB; 30-day KPIs (revenue, pax, load factor, OTP, profit, spill); live world route map with airborne aircraft; hub status and alerts; revenue vs last year with Dubai events.",
+   "feature": "App-driven streaming · Snowflake App Runtime"
+  },
+  {
+   "page": "Digital Twin",
+   "proves": "DXB at its real 12/30 runway heading with Terminals 1 & 3 and Concourses A–D; zones coloured by live occupancy, queues and belt load; aircraft on assigned gates; 30-minute replay; route-network view on a real basemap.",
+   "feature": "Real-time state on one platform"
+  },
+  {
+   "page": "Operations",
+   "proves": "Gate conflicts on the next 8 hours, fixed with one click; crew shortages covered from standby; forecast-driven capacity changes approved. All written to Snowflake.",
+   "feature": "Transactional write-back from the app"
+  },
+  {
+   "page": "Forecast Lab",
+   "proves": "ML forecast with a 95% interval and backtest WAPE; levers for fares, event shock, capacity, crew, sandstorm and fuel show demand, spill, LF, revenue and profit change.",
+   "feature": "Snowflake ML (ML.FORECAST)"
+  },
+  {
+   "page": "Network",
+   "proves": "Year-over-year revenue, region margin, cabin mix, Dubai calendar effect, DXB bank rhythm, top routes with yield and spill, fleet performance.",
+   "feature": "Governed analytics on one copy of data"
+  },
+  {
+   "page": "CoWork",
+   "proves": "Questions in English or Turkish over the semantic view, with SQL and results shown; available as a popup on every page.",
+   "feature": "Cortex Agent + semantic view"
+  }
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to look after, and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds. Polling stops when the tab is hidden.",
+   "The route fires SP_STREAM_FALCON_EVENTS (20–45 scans per tick) without waiting for it, throttled to one batch every 4 s however many tabs are open.",
+   "Each batch writes passenger scans, one sensor reading per DXB zone with rule-based alerts (security over 25 min, belt over 95%, 3 or more late departures in a concourse), and sometimes adds a knock-on delay to an upcoming departure.",
+   "Flight status, positions on the world map and gate states come from views over the clock, so flights take off and land during the demo.",
+   "Live tables are trimmed to 24 hours of scans and 30 minutes of sensor history, which is what the twin replays."
+  ]
+ },
+ "objects": [
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.DAILY_FLIGHTS",
+   "purpose": "Route × cabin × day seats, pax, demand, revenue, fuel, delay, OTP"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.FLIGHT_SCHEDULE",
+   "purpose": "Today's DXB departures/arrivals with gates and delays"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.TERMINAL_ZONES / GATES",
+   "purpose": "DXB twin layout and 62 contact gates"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.CREW_ROSTER",
+   "purpose": "Crew required vs available by day and rank"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.AIRLINE.V_FLIGHTS_ENRICHED",
+   "purpose": "Fact joined to routes, airports, cabins, calendar, with profit, ASK and RPK"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.AIRLINE.V_FLIGHT_STATUS",
+   "purpose": "Live status, map progress and gate conflicts"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.AIRLINE.V_GATE_STATUS / V_CREW_STATUS",
+   "purpose": "Gate board and crew coverage"
+  },
+  {
+   "type": "Procedure",
+   "name": "DEMO.AIRLINE.SP_STREAM_FALCON_EVENTS",
+   "purpose": "Live scan and sensor generator"
+  },
+  {
+   "type": "ML model",
+   "name": "DEMO.AIRLINE.FALCON_DEMAND_MODEL",
+   "purpose": "Multi-series demand forecast (FALCON_DEMAND_BT for the backtest)"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.FORECAST_RESULTS / CAPACITY_PLAN",
+   "purpose": "90-day forecast and route-level capacity recommendations"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.AIRLINE.OPS_ACTIONS",
+   "purpose": "Actions written by the app"
+  },
+  {
+   "type": "Semantic view",
+   "name": "DEMO.AIRLINE.FALCON_SV",
+   "purpose": "Governed metrics for CoWork"
+  },
+  {
+   "type": "Agent",
+   "name": "DEMO.AIRLINE.FALCON_AGENT",
+   "purpose": "CoWork: Cortex Agent with text-to-SQL and charts"
+  },
+  {
+   "type": "App",
+   "name": "DEMO.AIRLINE.FALCON_DEMO_APP",
+   "purpose": "Falcon Airways Ops Center (Snowflake App Runtime)"
+  }
+ ],
+ "script": {
+  "duration": "About 12 minutes. Open the app 5 minutes early so the stream builds some history for the twin replay.",
+  "prep": [
+   "Open the app and check LIVE is on (gold pill) and the revenue counter is moving.",
+   "Pick the language for the audience with the EN | TR switch.",
+   "Warm up CoWork with one question; the first answer takes about 20–30 s.",
+   "Have airline/Machine Learning/falcon_forecasting.ipynb open in a second tab.",
+   "Before a repeat demo, re-run airline/sql/03 and 04 to restore today's schedule, gate conflicts and crew gaps."
+  ],
+  "steps": [
+   {
+    "time": "0:00",
+    "title": "Hook",
+    "click": "Command Center: point at the large number and the passenger journey stream.",
+    "say": "This is Falcon Airways' DXB hub right now. Every 5 seconds Snowflake generates bookings, check-ins, security, bag and boarding scans, and it only runs while this screen is open.",
+    "proof": "The counter and the stream move; bookings, boarded, bags and security counts tick up."
+   },
+   {
+    "time": "1:00",
+    "title": "Network at a glance",
+    "click": "Show the KPI strip and the route map; hover LHR, then SYD.",
+    "say": "Thirty-day revenue, load factor and on-time performance, with spill: passengers we turned away because flights were full. Each arc is a real great circle from DXB, and the aircraft are flights airborne at this moment.",
+    "proof": "Load factor is about 95% and spill is about 40K passengers, which sets up the capacity story."
+   },
+   {
+    "time": "2:30",
+    "title": "DXB digital twin",
+    "click": "Digital Twin → DXB airport. Click T3 Security, then Concourse B.",
+    "say": "This is DXB at its real runway heading, 12L/30R and 12R/30L, with Terminals 1 and 3 and Concourses A to D. Zones colour by live occupancy and queues, and the aircraft sit on the gates Snowflake assigned.",
+    "proof": "Queue minutes, sparkline and the next departures from the concourse; pulsing red outlines mark alerts."
+   },
+   {
+    "time": "4:00",
+    "title": "Replay and alerts",
+    "click": "Press Replay 30 min, then Back to live. Point at the red aircraft (gate conflict).",
+    "say": "We keep 30 minutes of sensor history so the duty manager can see how a queue built up. That red aircraft is a gate conflict, two flights on one gate within 50 minutes.",
+    "proof": "The map replays; the alerts panel links to Operations."
+   },
+   {
+    "time": "5:00",
+    "title": "Act: write back",
+    "click": "Operations → Reassign on a conflict row; then Call standby on a crew gap; tick two URGENT capacity rows → Approve.",
+    "say": "Each of these is a write to Snowflake. The gate moves on the twin, standby crew close the gap, and the capacity changes go to network planning.",
+    "proof": "Toast messages; the Actions log fills from DEMO.AIRLINE.OPS_ACTIONS; the conflict disappears from the twin."
+   },
+   {
+    "time": "6:30",
+    "title": "Forecast",
+    "click": "Forecast Lab (all regions). Point at the forecast, the band and UAE National Day / winter peak.",
+    "say": "This is SNOWFLAKE.ML.FORECAST trained in SQL from the notebook on 18 region-and-cabin series with the Dubai calendar. Backtest error is under 5%.",
+    "proof": "The WAPE in the subtitle; the feature importance panel puts trade shows, summer, promotions and Ramadan on top."
+   },
+   {
+    "time": "7:30",
+    "title": "What-if",
+    "click": "Presets: Mega event, then Upgauge to A380, then Shamal sandstorm, then Jet fuel spike.",
+    "say": "A mega event adds spill we can't carry; upgauging turns it into revenue; a four-day sandstorm and a fuel spike show the hit to profit, all in seconds on governed data.",
+    "proof": "Demand, carried pax, LF, revenue, profit and spill deltas in the dark panel; the scenario line and spill bars."
+   },
+   {
+    "time": "9:00",
+    "title": "Network analytics",
+    "click": "Network → click Asia Pacific, switch to Business, then 1y.",
+    "say": "Same data, analyst view: year over year, the Dubai calendar effect (Eid lift, Ramadan dip) and the DXB bank rhythm.",
+    "proof": "Filters live in the URL; routes ranked with yield and spill."
+   },
+   {
+    "time": "10:00",
+    "title": "CoWork in English",
+    "click": "Ask CoWork popup → 'Which URGENT routes need an upgauge or extra frequency?'",
+    "say": "CoWork is a Cortex Agent over a semantic view: governed metric definitions, not a chatbot guessing at tables.",
+    "proof": "Answer with numbers, a result table and the generated SQL."
+   },
+   {
+    "time": "11:00",
+    "title": "CoWork in Turkish",
+    "click": "Switch to TR → 'Bugün hangi kalkışlarda kapı çakışması var?'",
+    "say": "Same agent, same governed data, answering in Turkish about today's live board.",
+    "proof": "A Turkish answer listing gates and flight numbers."
+   },
+   {
+    "time": "12:00",
+    "title": "Close",
+    "click": "Back to Command Center.",
+    "say": "One platform for streaming, analytics, ML, an app and an agent, on one copy of the data, with no data movement.",
+    "proof": "Everything shown runs in DEMO.AIRLINE."
+   }
+  ],
+  "questions": [
+   {
+    "en": "Which routes had the highest load factor and spill in the last 30 days?",
+    "tr": "Son 30 günde doluluk oranı ve kaçan talebi en yüksek hatlar hangileri?"
+   },
+   {
+    "en": "How did Eid al-Fitr affect South Asia demand compared to a normal week?",
+    "tr": "Ramazan Bayramı Güney Asya talebini normal bir haftaya göre nasıl etkiledi?"
+   },
+   {
+    "en": "Which departures today have gate conflicts or delays over 30 minutes?",
+    "tr": "Bugün hangi kalkışlarda kapı çakışması veya 30 dakikayı aşan rötar var?",
+    "note": "Live board: the answer changes as flights move and after Reassign."
+   },
+   {
+    "en": "Show forecast Business class demand by region for the next 30 days",
+    "tr": "Önümüzdeki 30 gün için bölge bazında Business sınıfı talep tahminini göster"
+   },
+   {
+    "en": "Which URGENT routes need an upgauge or extra frequency?",
+    "tr": "Hangi ACİL hatlar daha büyük uçak veya ek sefer gerektiriyor?",
+    "note": "Pairs with the Approve step on Operations."
+   },
+   {
+    "en": "What is the operating margin and OTP by aircraft type this quarter?",
+    "tr": "Bu çeyrekte uçak tipine göre faaliyet marjı ve zamanında kalkış oranı nedir?"
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is this real-time data?",
+    "a": "The data is synthetic but generated inside Snowflake while the app is open: a stored procedure writes scans and sensor readings every 5 s, and flight status comes from views over the clock. In production the same tables would be fed by Snowpipe Streaming or Openflow from DCS, BHS and gate systems."
+   },
+   {
+    "q": "How accurate is the forecast?",
+    "a": "The 60-day backtest WAPE is 3–5% by region. It is synthetic data with clear seasonality; on real data expect higher error, and the same notebook shows how to measure it."
+   },
+   {
+    "q": "Is the airport map real?",
+    "a": "The route map uses the Natural Earth world basemap and real airport coordinates. The DXB view is a schematic based on the real layout: runway headings, the order of Concourses D, C, B and A, and Terminals 1 and 3. It is not survey-grade geometry."
+   },
+   {
+    "q": "Security and access?",
+    "a": "The app runs inside Snowflake with owner's-rights SQL, allow-listed and bound parameters, and RBAC on DEMO.AIRLINE. CoWork queries only through the semantic view, and app access is granted with a service role."
+   },
+   {
+    "q": "Where does the app run, and what does it cost?",
+    "a": "On Snowflake App Runtime in your account; there is no external hosting. Warehouse cost comes from the live tick (a few small queries every 5 s, only while open) and agent questions; the forecast trains in a few minutes on demand."
+   }
+  ],
+  "close": "Falcon Airways shows one governed copy of data serving live operations, analytics, ML forecasting, write-back actions, a digital twin and an AI agent, all built and run in Snowflake."
+ },
+ "footer": "Falcon Airways is fictional and all data is synthetic. Rebuild it from airline/sql/01–07 and the forecasting notebook."
+}
+</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('demo-data').textContent);
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p, c) { p.appendChild(c); return c; }
+
+  // Hero
+  var hero = document.getElementById('hero');
+  add(hero, el('div', 'eyebrow', D.eyebrow));
+  add(hero, el('h1', null, D.title));
+  add(hero, el('p', null, D.subtitle));
+  var dl = add(hero, el('dl', 'facts'));
+  D.facts.forEach(function (f) {
+    var d = add(dl, el('div'));
+    add(d, el('dt', null, f.k));
+    var dd = add(d, el('dd'));
+    if (f.href) { var a = add(dd, el('a', null, f.v)); a.href = f.href; a.target = '_blank'; a.rel = 'noopener'; } else dd.textContent = f.v;
+  });
+
+  // Architecture
+  var arch = document.getElementById('arch');
+  D.layers.forEach(function (L) {
+    var col = add(arch, el('div', 'layer'));
+    add(col, el('h3', null, L.name));
+    L.items.forEach(function (it) {
+      var b = add(col, el('div', 'box'));
+      add(b, el('strong', null, it.title));
+      if (it.detail) add(b, el('span', null, it.detail));
+      (it.objects || []).forEach(function (o) { add(b, el('code', null, o)); });
+    });
+  });
+
+  // Flow
+  var fc = document.getElementById('flowcards');
+  D.flow.forEach(function (f, i) {
+    var c = add(fc, el('div', 'card'));
+    var h = add(c, el('h3'));
+    add(h, el('span', 'num', String(i + 1)));
+    add(h, document.createTextNode(f.page));
+    add(c, el('p', null, f.proves));
+    add(c, el('div', 'tag', f.feature));
+  });
+
+  // Live box
+  document.getElementById('live-title').textContent = D.live.title;
+  var lb = document.getElementById('livebox');
+  add(lb, el('p', null, D.live.intro)).style.margin = '0';
+  var ul = add(lb, el('ul'));
+  D.live.bullets.forEach(function (t) { add(ul, el('li', null, t)); });
+
+  // Objects
+  var ob = document.getElementById('objrows');
+  D.objects.forEach(function (o) {
+    var tr = add(ob, el('tr'));
+    add(tr, el('td', null, o.type));
+    var td = add(tr, el('td')); add(td, el('code', null, o.name));
+    add(tr, el('td', null, o.purpose));
+  });
+
+  // Script
+  var S = D.script;
+  document.getElementById('duration').textContent = S.duration;
+  var pl = document.getElementById('preplist');
+  S.prep.forEach(function (t) { add(pl, el('li', null, t)); });
+  var sr = document.getElementById('steprows');
+  S.steps.forEach(function (s) {
+    var tr = add(sr, el('tr'));
+    add(tr, el('td', 'time', s.time));
+    var t = add(tr, el('td')); add(t, el('strong', null, s.title));
+    add(tr, el('td', null, s.click));
+    add(tr, el('td', 'say', '“' + s.say + '”'));
+    add(tr, el('td', 'proof', s.proof));
+  });
+  var ql = document.getElementById('qlist');
+  S.questions.forEach(function (q) {
+    var c = add(ql, el('div', 'card'));
+    add(c, el('p', 'q')).appendChild(el('b', null, q.en));
+    add(c, el('p', 'tr', 'TR: ' + q.tr)).style.margin = '0';
+    if (q.note) add(c, el('div', 'tag', q.note));
+  });
+  var fl = document.getElementById('faqlist');
+  S.faq.forEach(function (f) {
+    var c = add(fl, el('div', 'card'));
+    add(c, el('h3', null, f.q)).style.fontSize = '15px';
+    add(c, el('p', null, f.a));
+  });
+  document.getElementById('closetext').textContent = S.close;
+  document.getElementById('foot').textContent = D.footer;
+
+  // Tabs (keyboard: arrow keys)
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(t) {
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+})();
+</script>
+</body>
+</html>

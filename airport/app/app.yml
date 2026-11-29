@@ -1,0 +1,37 @@
+# created-by: snowflake-apps-create; template=nextjs-template; skill-version=1.0.0
+version: 2
+
+name: SNW_OPS
+database: DEMO
+schema: AIRPORT
+query_warehouse: ADAPTIVE_WH
+compute_resource: SERVERLESS
+url_prefix: airport
+
+label: "SnowPort Ops Control"
+description: "Live airport operations map, flight board, baggage tracker and ops copilot for SnowPort International (SNW)."
+icon: "public/icon.svg"
+
+runtime: node
+
+ignore:
+  - node_modules
+  - .next
+  - .git
+  - .env*
+
+install:
+  commands:
+    - ["npm", "ci", "--include=dev"]
+
+build:
+  commands:
+    - ["npm", "run", "build"]
+    # For standalone mode
+    - ["cp", "-r", ".next/static", ".next/standalone/.next/static"]
+    - ["cp", "-r", "public", ".next/standalone/public"]
+    # Avoid packaging extra node_modules since standalone includes its own
+    - ["rm", "-rf", "node_modules"]
+
+run:
+  command: ["node", ".next/standalone/server.js"]

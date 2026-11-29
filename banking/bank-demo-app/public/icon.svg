@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#08112a"/>
+  <!-- bank facade -->
+  <path d="M12 24 32 12l20 12z" stroke="#e8c25a" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17 28v14M27 28v14M37 28v14M47 28v14" stroke="#e8c25a" stroke-opacity="0.55" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- live pulse -->
+  <path d="M10 52h12l4-8 6 14 5-10h17" stroke="#38c7f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="20" r="2.6" fill="#ff6b5a"/>
+</svg>

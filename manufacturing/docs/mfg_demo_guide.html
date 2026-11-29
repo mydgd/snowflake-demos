@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="snowflake-source" content="cortex-agent-authored" />
+<title>Snow Factory Control Tower — Manufacturing Demo Guide</title>
+<script type="application/json" id="snowflake-report-metadata">
+{
+ "generated": "2026-11-28",
+ "intent": "Demo flow, architecture and talk track for Snow Factory Control Tower \u2014 Manufacturing Demo Guide",
+ "dataSources": [
+  {
+   "type": "file",
+   "path": "manufacturing/sql/01_schema_and_sap_master.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/02_production_confirmations.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/03_sap_mm_qm_pm_and_iot.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/04_harmonised_views.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/05_streaming_procedure.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/06_forecasting_and_action_plan.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/07_semantic_view_and_agent.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/sql/08_predictive_maintenance.sql"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/Machine Learning/mfg_forecasting.ipynb"
+  },
+  {
+   "type": "file",
+   "path": "manufacturing/Machine Learning/mfg_predictive_maintenance.ipynb"
+  }
+ ],
+ "sections": [
+  {
+   "id": "architecture",
+   "title": "Architecture",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "flow",
+   "title": "Demo flow",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "live",
+   "title": "How live data works",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "objects",
+   "title": "Object inventory",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "prep",
+   "title": "Before you start",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "talk-track",
+   "title": "Talk track",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "questions",
+   "title": "CoWork questions",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "faq",
+   "title": "Likely questions",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  },
+  {
+   "id": "closing",
+   "title": "Close",
+   "producerNotes": "Static content rendered from the embedded demo-data JSON block; edit that block to update."
+  }
+ ]
+}
+</script>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f5f4ef, #07090e);
+    --card: light-dark(#ffffff, #0f131c);
+    --line: light-dark(#dcd8cc, #1f2635);
+    --fg: light-dark(#15171c, #eef1f6);
+    --muted: light-dark(#5f6270, #8d95a8);
+    --accent: light-dark(#a85400, #ffa31a);
+    --accent-fg: light-dark(#ffffff, #0b0e05);
+    --flow: light-dark(#0a8f80, #2ee6c5);
+    --risk: light-dark(#d23a1f, #ff6b4a);
+    --panel: #0b0f17;
+    --panel-fg: #eef1f6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: clamp(16px, 4vw, 32px); }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+  a { color: var(--accent); }
+  img, svg { max-width: 100%; height: auto; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; background: var(--panel); color: var(--panel-fg); padding: clamp(20px, 4vw, 36px); }
+  .hero::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(238,241,246,.14) 1px, transparent 1px); background-size: 18px 18px; pointer-events: none; }
+  .hero > * { position: relative; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #ffa31a; }
+  .hero h1 { font-size: clamp(26px, 4.5vw, 42px); margin-top: 8px; }
+  .hero p { color: rgba(238,241,246,.75); max-width: 820px; margin: 10px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 22px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; }
+  .facts dt { font-size: 12px; color: rgba(238,241,246,.6); }
+  .facts dd { margin: 2px 0 0; font-weight: 650; word-break: break-word; }
+  .facts a { color: #ffa31a; }
+  .tabs { display: flex; gap: 6px; margin: 22px 0 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tabs button { font: inherit; font-weight: 650; padding: 10px 16px; border: 0; background: none; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role="tabpanel"][hidden] { display: none; }
+  section { margin: 0 0 28px; }
+  section > h2 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+  .arch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .layer { position: relative; padding: 10px 14px 10px; }
+  .layer + .layer { border-left: 1px dashed var(--line); }
+  .layer h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; }
+  .layer + .layer::before { content: "➜"; position: absolute; left: -10px; top: 6px; color: var(--accent); font-size: 16px; background: var(--card); }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: light-dark(#fbfaf6, #121826); }
+  .box strong { display: block; font-size: 14px; }
+  .box span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .box code { display: inline-block; font-size: 11.5px; margin: 4px 4px 0 0; padding: 1px 6px; border-radius: 6px; background: light-dark(#ebe8df, #1b2130); color: var(--fg); }
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .num { display: inline-flex; width: 28px; height: 28px; border-radius: 999px; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-fg); font-weight: 800; font-size: 13px; margin-right: 8px; }
+  .card h3 { font-size: 16px; display: flex; align-items: center; }
+  .card p { margin: 8px 0 0; font-size: 14px; }
+  .tag { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 650; color: var(--flow); }
+  .callout { border-left: 4px solid var(--flow); background: var(--card); border-radius: 10px; padding: 14px 16px; }
+  .callout ul, .card ul { margin: 6px 0 0; padding-left: 20px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: light-dark(#f1efe8, #121826); }
+  tr:last-child td { border-bottom: 0; }
+  td code { font-size: 12.5px; }
+  .time { white-space: nowrap; font-weight: 700; color: var(--accent); }
+  .say { font-style: italic; }
+  .proof { color: var(--flow); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .check li { margin: 4px 0; }
+  .q { margin: 0 0 10px; }
+  .q b { display: block; }
+  .tr { color: var(--muted); }
+  .close { background: var(--panel); color: var(--panel-fg); border-radius: 16px; padding: 20px 22px; font-size: 16px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  @media print { .tabs { display: none; } [role="tabpanel"][hidden] { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" id="hero"></header>
+
+  <div class="tabs" role="tablist" aria-label="Guide sections">
+    <button type="button" role="tab" id="tab-flow" aria-controls="panel-flow" aria-selected="true">Flow &amp; Architecture</button>
+    <button type="button" role="tab" id="tab-script" aria-controls="panel-script" aria-selected="false" tabindex="-1">Demo Script</button>
+  </div>
+
+  <div role="tabpanel" id="panel-flow" aria-labelledby="tab-flow">
+    <section id="architecture"><h2>Architecture</h2><p class="sub">Everything runs inside Snowflake — left to right is how data becomes an answer and an action.</p><div class="arch" id="arch"></div></section>
+    <section id="flow"><h2>Demo flow</h2><p class="sub">The journey through the app — what each stop proves and which Snowflake capability is behind it.</p><div class="flow" id="flowcards"></div></section>
+    <section id="live"><h2 id="live-title"></h2><div class="callout" id="livebox"></div></section>
+    <section id="objects"><h2>Object inventory</h2><p class="sub">Real objects in the account — open any of them in Snowsight during Q&amp;A.</p><div class="table-wrap"><table><thead><tr><th>Type</th><th>Object</th><th>Purpose</th></tr></thead><tbody id="objrows"></tbody></table></div></section>
+  </div>
+
+  <div role="tabpanel" id="panel-script" aria-labelledby="tab-script" hidden>
+    <section id="prep"><h2>Before you start</h2><p class="sub" id="duration"></p><div class="card"><ul class="check" id="preplist"></ul></div></section>
+    <section id="talk-track"><h2>Talk track</h2><p class="sub">Click → say → land the proof point.</p><div class="table-wrap"><table><thead><tr><th>Time</th><th>Step</th><th>Click</th><th>Say</th><th>Proof point</th></tr></thead><tbody id="steprows"></tbody></table></div></section>
+    <section id="questions"><h2>CoWork questions to ask live</h2><p class="sub">English and Turkish — switch the app language first for the Turkish ones.</p><div class="grid2" id="qlist"></div></section>
+    <section id="faq"><h2>Likely questions &amp; answers</h2><div class="grid2" id="faqlist"></div></section>
+    <section id="closing"><h2>Close</h2><div class="close" id="closetext"></div></section>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="demo-data">
+{
+ "title": "Snow Factory Control Tower — Manufacturing Demo Guide",
+ "eyebrow": "Manufacturing · SAP + IoT on Snowflake",
+ "subtitle": "A discrete manufacturer with 4 plants, 12 lines and 48 machines, run live on Snowflake: SAP ERP data (PP, QM, PM, MM) and non-SAP IoT machine telemetry combined in one governed platform, with ML forecasting, ML predictive maintenance (XGBoost in the Model Registry) with a 3D equipment explorer, what-if simulation, a plant digital twin and CoWork, a Cortex Agent.",
+ "accent": {
+  "light": "#a85400",
+  "dark": "#ffa31a"
+ },
+ "sources": [
+  "manufacturing/sql/01_schema_and_sap_master.sql",
+  "manufacturing/sql/02_production_confirmations.sql",
+  "manufacturing/sql/03_sap_mm_qm_pm_and_iot.sql",
+  "manufacturing/sql/04_harmonised_views.sql",
+  "manufacturing/sql/05_streaming_procedure.sql",
+  "manufacturing/sql/06_forecasting_and_action_plan.sql",
+  "manufacturing/sql/07_semantic_view_and_agent.sql",
+  "manufacturing/sql/08_predictive_maintenance.sql",
+  "manufacturing/Machine Learning/mfg_forecasting.ipynb",
+  "manufacturing/Machine Learning/mfg_predictive_maintenance.ipynb"
+ ],
+ "facts": [
+  {
+   "k": "App",
+   "v": "Open Snow Factory Control Tower",
+   "href": "https://n3bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"
+  },
+  {
+   "k": "Schema",
+   "v": "DEMO.MANUFACTURING"
+  },
+  {
+   "k": "Agent",
+   "v": "DEMO.MANUFACTURING.MFG_AGENT (CoWork)"
+  },
+  {
+   "k": "Semantic view",
+   "v": "DEMO.MANUFACTURING.MFG_SV"
+  },
+  {
+   "k": "Warehouse",
+   "v": "ADAPTIVE_WH"
+  }
+ ],
+ "layers": [
+  {
+   "name": "Sources: SAP + non-SAP (synthetic)",
+   "items": [
+    {
+     "title": "SAP master data",
+     "detail": "Plants, work centres (lines), equipment with alarm limits, materials (HALB/FERT/ROH) and a simplified BOM. SAP table and field names are kept (WERKS, ARBPL, EQUNR, MATNR).",
+     "objects": [
+      "SAP_T001W",
+      "SAP_CRHD",
+      "SAP_EQUI",
+      "SAP_MARA",
+      "SAP_STPO"
+     ]
+    },
+    {
+     "title": "SAP transactions",
+     "detail": "Production confirmations and orders (PP), inspection lots (QM), maintenance orders (PM), stock and goods movements (MM).",
+     "objects": [
+      "SAP_AFRU",
+      "SAP_AFKO",
+      "SAP_QALS",
+      "SAP_AUFK",
+      "SAP_MARD",
+      "SAP_MSEG"
+     ]
+    },
+    {
+     "title": "IoT (non-SAP)",
+     "detail": "OPC-UA/MQTT edge-gateway device registry mapped to SAP EQUNR, plus 30 days of hourly raw JSON telemetry in a VARIANT column.",
+     "objects": [
+      "IOT_DEVICE_REGISTRY",
+      "IOT_MACHINE_TELEMETRY",
+      "IOT_DAILY_FEATURES"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Harmonised + live",
+   "items": [
+    {
+     "title": "Harmonised views",
+     "detail": "SAP and IoT joined into business views: OEE per line and day, machine health (IoT condition + SAP PM history), and defect rate next to vibration.",
+     "objects": [
+      "V_PRODUCTION_ENRICHED",
+      "V_LINE_OEE_DAILY",
+      "V_IOT_TELEMETRY",
+      "V_MACHINE_HEALTH",
+      "V_QUALITY_VS_IOT",
+      "V_RAW_MATERIAL_STATUS"
+     ]
+    },
+    {
+     "title": "App-driven stream",
+     "detail": "SP_STREAM_MFG_EVENTS writes one JSON reading per machine, in-line quality checks, stock consumption and a zone snapshot every 5 seconds while the app is open.",
+     "objects": [
+      "SP_STREAM_MFG_EVENTS",
+      "LIVE_MACHINE_TELEMETRY",
+      "LIVE_QUALITY_CHECKS",
+      "LIVE_ZONE_STATUS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AI & ML",
+   "items": [
+    {
+     "title": "ML forecast",
+     "detail": "SNOWFLAKE.ML.FORECAST trained on 12 line series with calendar features. A 60-day backtest scores WAPE between 7.7% and 11.7% per line.",
+     "objects": [
+      "MFG_DEMAND_MODEL",
+      "FORECAST_RESULTS",
+      "FORECAST_BACKTEST",
+      "FORECAST_FEATURE_IMPORTANCE"
+     ]
+    },
+    {
+     "title": "Predictive maintenance model",
+     "detail": "XGBoost classifier trained on 2 years of daily IoT features, with SAP PM01 breakdown orders as labels. Registered in the Model Registry with SHAP explainability and scored from Python or SQL (MODEL(...)!PREDICT_PROBA). On the last 6 months: AUC 0.86, 83% precision at the alert threshold, and 72% of breakdowns caught a median 5 days early.",
+     "objects": [
+      "MFG_FAILURE_MODEL",
+      "PDM_TRAINING_SET",
+      "PDM_PREDICTIONS",
+      "PDM_COMPONENT_HEALTH",
+      "PDM_RISK_HISTORY"
+     ]
+    },
+    {
+     "title": "Action plan",
+     "detail": "Forecast vs demonstrated capacity per line, combined with IoT machine health, gives a recommended action and a priority.",
+     "objects": [
+      "PRODUCTION_ACTION_PLAN"
+     ]
+    },
+    {
+     "title": "Semantic view + agent",
+     "detail": "One governed semantic layer over SAP and IoT data, and a Cortex Agent shown as CoWork in the app.",
+     "objects": [
+      "MFG_SV",
+      "MFG_AGENT"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snowflake App",
+   "items": [
+    {
+     "title": "Snow Factory Control Tower",
+     "detail": "A Next.js app on Snowflake App Runtime with an EN | TR switch. It writes maintenance notifications back to PM_NOTIFICATIONS, ready for outbound integration to SAP PM.",
+     "objects": [
+      "MFG_DEMO_APP",
+      "PM_NOTIFICATIONS"
+     ]
+    }
+   ]
+  }
+ ],
+ "flow": [
+  {
+   "page": "Command Center",
+   "proves": "A live parts counter from IoT sensors, a telemetry ticker, OEE, scrap and downtime KPIs from SAP, a plant map coloured by machine risk, and live alerts.",
+   "feature": "App-driven streaming · VARIANT JSON · SAP + IoT join"
+  },
+  {
+   "page": "Production",
+   "proves": "Bursa Stamping & Welding runs at about 67% OEE against an 85% target. The availability trend and the vibration-vs-defect scatter (IoT x SAP QM) show the cause.",
+   "feature": "Harmonised views · governed metrics"
+  },
+  {
+   "page": "Maintenance",
+   "proves": "3 machines are at risk: high IoT vibration and overdue SAP preventive maintenance. Tick them and raise SAP PM notifications, written to Snowflake.",
+   "feature": "Write-back from the app · owner's-rights SQL"
+  },
+  {
+   "page": "Predictive",
+   "proves": "The ML model ranks all 48 machines by 7-day breakdown probability and shows the SHAP reasons. The 3D explorer shows which part is failing, live: hotspots glow by component health and the machine shakes with its real vibration.",
+   "feature": "Snowflake ML · Model Registry · SHAP · three.js"
+  },
+  {
+   "page": "Forecast Lab",
+   "proves": "A 90-day ML forecast per line. Presets such as order surge, postponed maintenance and supplier delay show the backlog and its value; the recovery plan shows the fix.",
+   "feature": "SNOWFLAKE.ML.FORECAST · in-app simulation"
+  },
+  {
+   "page": "Digital Twin",
+   "proves": "Plant floor with 12 zones, each SAP machine lit by its live IoT signal, pulsing alerts, stock fill and the raw JSON payload.",
+   "feature": "Live tables · semi-structured data"
+  },
+  {
+   "page": "CoWork",
+   "proves": "Ask in English or Turkish. The answer combines SAP and IoT data through the semantic view and shows the SQL.",
+   "feature": "Cortex Agent · semantic view"
+  }
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to look after, and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds. Polling pauses when the tab is hidden.",
+   "The server calls DEMO.MANUFACTURING.SP_STREAM_MFG_EVENTS at most once every 4 seconds and does not wait for it. Each call writes 48 IoT JSON readings (the three degrading machines stay hot), 10–25 quality checks, raw-material consumption on SAP_MARD and one status row per twin zone.",
+   "Alerts are computed inline: overheating when temperature is above the equipment limit, a vibration anomaly above 7.1 mm/s (ISO 10816), and a line stop when a machine stops.",
+   "Live tables trim themselves: 2 hours of telemetry, 24 hours of quality checks, 30 minutes of zone status. In production the same tables would be fed by Openflow, Kafka or Snowpipe Streaming, and the SAP tables by an SAP connector."
+  ]
+ },
+ "objects": [
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_AFRU",
+   "purpose": "88.6K production confirmations (line × material × day, 2024 to yesterday): planned, good and scrap quantity, run and downtime minutes"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_EQUI",
+   "purpose": "48 machines with manufacturer, line, twin zone and alarm limits"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_QALS",
+   "purpose": "10K inspection lots with usage decision (A/R) and defect codes"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_AUFK",
+   "purpose": "1.4K maintenance orders: PM02 preventive and PM01 breakdowns"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.SAP_MARD",
+   "purpose": "Raw material stock per plant with safety stock and reorder point"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.IOT_MACHINE_TELEMETRY",
+   "purpose": "34.5K raw JSON payloads (VARIANT) from edge gateways"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.V_MACHINE_HEALTH",
+   "purpose": "Hero view: IoT condition + SAP PM history → health score, risk, failure probability, action"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.V_LINE_OEE_DAILY",
+   "purpose": "Availability × performance × quality per line and day"
+  },
+  {
+   "type": "Procedure",
+   "name": "DEMO.MANUFACTURING.SP_STREAM_MFG_EVENTS",
+   "purpose": "Live IoT, quality and zone stream, called by the app"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.IOT_DAILY_FEATURES",
+   "purpose": "2 years of daily IoT condition per machine (≈50K rows), with sensor drift before SAP breakdowns"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MANUFACTURING.PDM_TRAINING_SET",
+   "purpose": "Features + 7-day trends + label FAIL_NEXT_7D from SAP PM01"
+  },
+  {
+   "type": "Model",
+   "name": "DEMO.MANUFACTURING.MFG_FAILURE_MODEL",
+   "purpose": "XGBoost V1 in the Model Registry (PREDICT_PROBA, EXPLAIN)"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PDM_PREDICTIONS",
+   "purpose": "Today's failure probability, risk band and top 3 SHAP drivers per machine"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PDM_COMPONENT_HEALTH",
+   "purpose": "Component health and 3D hotspot positions for the equipment explorer"
+  },
+  {
+   "type": "Model",
+   "name": "DEMO.MANUFACTURING.MFG_DEMAND_MODEL",
+   "purpose": "ML.FORECAST over 12 line series"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PRODUCTION_ACTION_PLAN",
+   "purpose": "30-day forecast vs capacity + machine health → priority and action"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MANUFACTURING.PM_NOTIFICATIONS",
+   "purpose": "Maintenance notifications raised from the app (status OUTBOUND_TO_SAP)"
+  },
+  {
+   "type": "Semantic view",
+   "name": "DEMO.MANUFACTURING.MFG_SV",
+   "purpose": "10 logical tables: SAP production, quality, maintenance, stock, IoT health, forecast, plan"
+  },
+  {
+   "type": "Agent",
+   "name": "DEMO.MANUFACTURING.MFG_AGENT",
+   "purpose": "CoWork: text-to-SQL over MFG_SV + charts"
+  },
+  {
+   "type": "App",
+   "name": "DEMO.MANUFACTURING.MFG_DEMO_APP",
+   "purpose": "Snow Factory Control Tower (Next.js, Snowflake App Runtime)"
+  }
+ ],
+ "script": {
+  "duration": "About 14 minutes. Open the app 5 minutes early so the stream has a few minutes of history.",
+  "prep": [
+   "Open the app and check LIVE is on (amber pill) and the parts counter is moving.",
+   "Open the Maintenance page once. If a previous demo raised notifications, the at-risk machines show 'Notification sent' for 7 days; delete from DEMO.MANUFACTURING.PM_NOTIFICATIONS to reset.",
+   "Have the notebook manufacturing/Machine Learning/mfg_forecasting.ipynb open in a second tab for the ML question.",
+   "Set the language to TR beforehand if the audience is Turkish. The app, agent answers and data labels switch together.",
+   "Optional: show manufacturing/sql/04_harmonised_views.sql to prove the SAP + IoT join is plain SQL."
+  ],
+  "steps": [
+   {
+    "time": "0:00",
+    "title": "Hook",
+    "click": "Command Center: point at the giant parts counter and the IoT ticker.",
+    "say": "This is your shop floor live: 48 machines streaming JSON telemetry into Snowflake every 5 seconds, joined live to SAP equipment master data.",
+    "proof": "The ticker shows device IDs, temperature and vibration; the counter rolls."
+   },
+   {
+    "time": "1:00",
+    "title": "One platform",
+    "click": "Scroll to the 'One platform: SAP + non-SAP' panel and the KPI strip.",
+    "say": "OEE, scrap and downtime come from SAP production confirmations; machine risk comes from IoT; both are in the same governed tables.",
+    "proof": "The KPI hints show 'SAP AFRU' and '(IoT + SAP PM)'."
+   },
+   {
+    "time": "2:00",
+    "title": "Find the problem",
+    "click": "Production page: show the OEE-by-line bars, then the vibration-vs-defect scatter.",
+    "say": "Bursa Stamping is at 67% OEE against an 85% target; availability is the loss, and Izmir Machining shows that rising vibration goes with more defects.",
+    "proof": "Coral bar at the top; outlier points in the scatter."
+   },
+   {
+    "time": "3:30",
+    "title": "Map to twin",
+    "click": "Command Center plant map: click Bursa (coral). The digital twin opens.",
+    "say": "This is the Bursa plant mirrored from sensors. The press shop is pulsing because press 1000-2.1 is running at over 8 mm/s.",
+    "proof": "Pulsing Press Shop zone; click it to see the machine card and the raw JSON payload."
+   },
+   {
+    "time": "5:00",
+    "title": "Act: write back to SAP",
+    "click": "Maintenance page: tick the 3 at-risk machines, then 'Raise PM notification'.",
+    "say": "IoT says the bearing is going and SAP says preventive maintenance is 81 days overdue. One click creates the maintenance notification.",
+    "proof": "Green confirmation; rows are now in DEMO.MANUFACTURING.PM_NOTIFICATIONS with status OUTBOUND_TO_SAP."
+   },
+   {
+    "time": "6:00",
+    "title": "Predict the next failure",
+    "click": "Predictive tab: point at the KPI strip, click Hydraulic Press 1000-2.1, rotate the 3D model, click the red hotspot, then press Explode.",
+    "say": "An XGBoost model trained in Snowflake on IoT history, with SAP breakdowns as labels, says this press has a 99% chance of failing within 7 days. It's the main cylinder seals.",
+    "proof": "The component card shows health, the driving sensor's live value and the last SAP PM. The risk trend crosses the threshold."
+   },
+   {
+    "time": "7:30",
+    "title": "Plan ahead",
+    "click": "Scroll to the production action plan and the raw-material table.",
+    "say": "The ML forecast against capacity tells us which lines are URGENT and why: maintenance first, then extra shifts.",
+    "proof": "URGENT rows for Bursa and Ankara Stamping; stock-outs with value at risk."
+   },
+   {
+    "time": "8:30",
+    "title": "What-if",
+    "click": "Forecast Lab: choose Bursa Stamping & Welding, then the presets 'Export order surge', 'Postpone maintenance 3 weeks', then 'Recovery plan'.",
+    "say": "A forecast with 8–12% WAPE, trained in SQL. Watch the backlog value grow, and see what weekend shifts plus a speed-up recover.",
+    "proof": "The dark outcome panel changes instantly; shortfall bars appear and then shrink."
+   },
+   {
+    "time": "10:30",
+    "title": "Ask CoWork (EN)",
+    "click": "Open the floating 'Ask CoWork' popup and ask: 'Which line has the lowest OEE in the last 30 days and why?'",
+    "say": "The agent writes SQL over one semantic view that spans SAP and IoT, and explains the cause.",
+    "proof": "The answer names press 1000-2.1, its vibration and its overdue PM; open the SQL."
+   },
+   {
+    "time": "12:00",
+    "title": "Ask CoWork (TR)",
+    "click": "Switch to TR and ask: 'Hangi makineler risk altında ve son önleyici bakımları ne zamandı?'",
+    "say": "The same governed answer in Turkish, with no translation layer to maintain.",
+    "proof": "The answer and the UI are in Turkish."
+   },
+   {
+    "time": "13:00",
+    "title": "Close",
+    "click": "Back to the Command Center.",
+    "say": "Sensor and SAP transaction to forecast, action and conversation, on one platform.",
+    "proof": "The counter is still moving."
+   }
+  ],
+  "questions": [
+   {
+    "en": "Which line has the lowest OEE in the last 30 days and why?",
+    "tr": "Son 30 günde OEE’si en düşük hat hangisi ve neden?"
+   },
+   {
+    "en": "Which machines are at risk and when was their last preventive maintenance?",
+    "tr": "Hangi makineler risk altında ve son önleyici bakımları ne zamandı?"
+   },
+   {
+    "en": "Which machines will fail in the next 7 days and which component is at risk?",
+    "tr": "Önümüzdeki 7 günde hangi makineler arızalanacak ve hangi parça risk altında?"
+   },
+   {
+    "en": "Is there a link between vibration and defect rate on the Izmir Machining Line?",
+    "tr": "İzmir talaşlı imalat hattında titreşim ile hata oranı arasında ilişki var mı?"
+   },
+   {
+    "en": "Which lines are over capacity in the next 30 days?",
+    "tr": "Önümüzdeki 30 günde hangi hatlar kapasitenin üzerinde?"
+   },
+   {
+    "en": "Which raw materials are out of stock or critical by plant?",
+    "tr": "Fabrika bazında hangi hammaddeler tükendi veya kritik?"
+   },
+   {
+    "en": "What was the scrap cost by product family last month?",
+    "tr": "Geçen ay ürün ailesine göre hurda maliyeti ne kadardı?",
+    "note": "CoWork is read-only; raising notifications is done on the Maintenance page."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is this real SAP and real streaming?",
+    "a": "The data is synthetic but uses SAP table and field names. In production, SAP data lands through an SAP connector (for example SAP BDC zero-copy, Openflow or a replication partner), and IoT through Openflow, Kafka or Snowpipe Streaming. The views, app and agent do not change."
+   },
+   {
+    "q": "How accurate is the forecast?",
+    "a": "A 60-day holdout backtest gives WAPE between 7.7% and 11.7% per line. The notebook shows the backtest, the feature importance and the full SQL."
+   },
+   {
+    "q": "How good is the failure model, and is it explainable?",
+    "a": "On a 6-month holdout it reaches AUC 0.86 and 83% precision at the alert threshold, and it caught 72% of breakdowns a median 5 days early. Every prediction comes with SHAP contributions from the registry's built-in EXPLAIN function, mapped to components in the 3D view."
+   },
+   {
+    "q": "How is the semi-structured IoT data handled?",
+    "a": "Raw JSON is stored as-is in a VARIANT column and flattened with dot notation in V_IOT_TELEMETRY. No upfront schema is needed, and new sensor fields simply appear in the payload."
+   },
+   {
+    "q": "Security and RBAC?",
+    "a": "Everything stays inside Snowflake. The app uses owner's rights, and access is granted per role through the service role; the agent only sees what the semantic view exposes, under the caller's role."
+   },
+   {
+    "q": "Where does the app run?",
+    "a": "On Snowflake App Runtime in the customer's account, with no external hosting. It was deployed with one CLI command from the workspace."
+   },
+   {
+    "q": "What does it cost?",
+    "a": "The stream runs only while the app is open (one small procedure call every 5 seconds). Forecast training takes a few minutes on a small warehouse, and agent calls are billed per use."
+   }
+  ],
+  "close": "Snow Factory just went from shop-floor sensor and SAP transaction to forecast, simulation, maintenance action and conversation, on one governed platform, without moving data out of Snowflake."
+ },
+ "footer": "Snow Factory is fictional; all data is synthetic. Rebuild from manufacturing/sql/01–07 and the forecasting notebook."
+}
+</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('demo-data').textContent);
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p, c) { p.appendChild(c); return c; }
+
+  // Hero
+  var hero = document.getElementById('hero');
+  add(hero, el('div', 'eyebrow', D.eyebrow));
+  add(hero, el('h1', null, D.title));
+  add(hero, el('p', null, D.subtitle));
+  var dl = add(hero, el('dl', 'facts'));
+  D.facts.forEach(function (f) {
+    var d = add(dl, el('div'));
+    add(d, el('dt', null, f.k));
+    var dd = add(d, el('dd'));
+    if (f.href) { var a = add(dd, el('a', null, f.v)); a.href = f.href; a.target = '_blank'; a.rel = 'noopener'; } else dd.textContent = f.v;
+  });
+
+  // Architecture
+  var arch = document.getElementById('arch');
+  D.layers.forEach(function (L) {
+    var col = add(arch, el('div', 'layer'));
+    add(col, el('h3', null, L.name));
+    L.items.forEach(function (it) {
+      var b = add(col, el('div', 'box'));
+      add(b, el('strong', null, it.title));
+      if (it.detail) add(b, el('span', null, it.detail));
+      (it.objects || []).forEach(function (o) { add(b, el('code', null, o)); });
+    });
+  });
+
+  // Flow
+  var fc = document.getElementById('flowcards');
+  D.flow.forEach(function (f, i) {
+    var c = add(fc, el('div', 'card'));
+    var h = add(c, el('h3'));
+    add(h, el('span', 'num', String(i + 1)));
+    add(h, document.createTextNode(f.page));
+    add(c, el('p', null, f.proves));
+    add(c, el('div', 'tag', f.feature));
+  });
+
+  // Live box
+  document.getElementById('live-title').textContent = D.live.title;
+  var lb = document.getElementById('livebox');
+  add(lb, el('p', null, D.live.intro)).style.margin = '0';
+  var ul = add(lb, el('ul'));
+  D.live.bullets.forEach(function (t) { add(ul, el('li', null, t)); });
+
+  // Objects
+  var ob = document.getElementById('objrows');
+  D.objects.forEach(function (o) {
+    var tr = add(ob, el('tr'));
+    add(tr, el('td', null, o.type));
+    var td = add(tr, el('td')); add(td, el('code', null, o.name));
+    add(tr, el('td', null, o.purpose));
+  });
+
+  // Script
+  var S = D.script;
+  document.getElementById('duration').textContent = S.duration;
+  var pl = document.getElementById('preplist');
+  S.prep.forEach(function (t) { add(pl, el('li', null, t)); });
+  var sr = document.getElementById('steprows');
+  S.steps.forEach(function (s) {
+    var tr = add(sr, el('tr'));
+    add(tr, el('td', 'time', s.time));
+    var t = add(tr, el('td')); add(t, el('strong', null, s.title));
+    add(tr, el('td', null, s.click));
+    add(tr, el('td', 'say', '“' + s.say + '”'));
+    add(tr, el('td', 'proof', s.proof));
+  });
+  var ql = document.getElementById('qlist');
+  S.questions.forEach(function (q) {
+    var c = add(ql, el('div', 'card'));
+    add(c, el('p', 'q')).appendChild(el('b', null, q.en));
+    add(c, el('p', 'tr', 'TR: ' + q.tr)).style.margin = '0';
+    if (q.note) add(c, el('div', 'tag', q.note));
+  });
+  var fl = document.getElementById('faqlist');
+  S.faq.forEach(function (f) {
+    var c = add(fl, el('div', 'card'));
+    add(c, el('h3', null, f.q)).style.fontSize = '15px';
+    add(c, el('p', null, f.a));
+  });
+  document.getElementById('closetext').textContent = S.close;
+  document.getElementById('foot').textContent = D.footer;
+
+  // Tabs (keyboard: arrow keys)
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(t) {
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* dark: utilities follow the .dark class set by components/theme-provider.tsx */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * SnowPort Ops Control — "operations intelligence" dark-glass system.
+ * Brand = SnowPort cyan. Status colours are fixed so risk reads the same everywhere:
+ *   --ok (free / on time), --warn (boarding / medium), --risk (delayed / conflict / high).
+ */
+
+@layer base {
+  :root {
+    --brand: #0e8fc4;
+    --brand2: #4cc3ee;
+
+    --background: #f4f6f8;
+    --foreground: #131820;
+    --card: #ffffff;
+    --card-foreground: #131820;
+    --popover: #ffffff;
+    --popover-foreground: #131820;
+
+    --primary: #0e8fc4;
+    --primary-foreground: #ffffff;
+    --secondary: #eef2f6;
+    --secondary-foreground: #131820;
+    --muted: #eef2f6;
+    --muted-foreground: #556171;
+    --accent: #e6eef5;
+    --accent-foreground: #131820;
+    --destructive: #e11d48;
+    --destructive-foreground: #ffffff;
+    --border: #dde3ea;
+    --input: #cfd6df;
+    --ring: #0e8fc4;
+    --radius: 0.75rem;
+
+    --success: #0f9f6e;
+    --warning: #b7791f;
+    --risk: #e11d48;
+    --warn: #d69e0b;
+    --ok: #10b981;
+    --blue: #3b82f6;
+    --violet: #8b5cf6;
+
+    /* map surface */
+    --map-bg: #e9eef3;
+    --map-apron: #dfe6ed;
+    --map-rwy: #3a4350;
+    --map-rwy-mark: #f8fafc;
+    --map-taxi: #c8a43a;
+    --map-building: #ffffff;
+    --map-building-stroke: #b9c4d0;
+    --map-label: #435062;
+    --map-hall: #f6f8fa;
+
+    --chart-1: var(--brand);
+    --chart-2: #3b82f6;
+    --chart-3: #d69e0b;
+    --chart-4: #10b981;
+    --chart-5: #e11d48;
+    --chart-grid: #e2e8f0;
+    --chart-axis: #64748b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-risk: var(--risk);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-blue: var(--blue);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-brand: var(--brand);
+  --color-brand2: var(--brand2);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  .dark {
+    --brand: #29b5e8;
+    --brand2: #7dd8f7;
+    --background: #0e1116;
+    --foreground: #f4f4f5;
+    --card: #161a21;
+    --card-foreground: #f4f4f5;
+    --popover: #1c212a;
+    --popover-foreground: #f4f4f5;
+    --primary: #29b5e8;
+    --primary-foreground: #06121a;
+    --secondary: #1f242d;
+    --secondary-foreground: #f4f4f5;
+    --muted: #1f242d;
+    --muted-foreground: #9ca3af;
+    --accent: #232a34;
+    --accent-foreground: #f4f4f5;
+    --destructive: #f43f5e;
+    --destructive-foreground: #0e1116;
+    --border: #2a303b;
+    --input: #343b47;
+    --ring: #29b5e8;
+    --success: #34d399;
+    --warning: #facc15;
+    --risk: #f43f5e;
+    --warn: #facc15;
+    --ok: #34d399;
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+
+    --map-bg: #0b0e13;
+    --map-apron: #141922;
+    --map-rwy: #2b323d;
+    --map-rwy-mark: #cbd5e1;
+    --map-taxi: #8a7428;
+    --map-building: #1b212b;
+    --map-building-stroke: #364050;
+    --map-label: #8b96a8;
+    --map-hall: #121720;
+
+    --chart-2: #60a5fa;
+    --chart-3: #facc15;
+    --chart-4: #34d399;
+    --chart-5: #f43f5e;
+    --chart-grid: #222833;
+    --chart-axis: #9ca3af;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%);
+    background-attachment: fixed;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .glass {
+    background: color-mix(in oklab, var(--card) 82%, transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+    border-radius: 16px;
+  }
+  .glow-brand {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent),
+      0 12px 40px -12px color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+  .hero-gradient {
+    background: radial-gradient(1200px 400px at 85% -20%, color-mix(in oklab, var(--brand) 38%, transparent), transparent 60%),
+      radial-gradient(800px 300px at -10% 120%, color-mix(in oklab, #3b82f6 18%, transparent), transparent 60%),
+      linear-gradient(135deg, #12151b 0%, #1a1f28 100%);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .eyebrow {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+  .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+  }
+  .map-grid {
+    background-color: var(--map-bg);
+    background-image: radial-gradient(color-mix(in oklab, var(--map-label) 18%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Motion: sections rise in once; bars grow from their baseline. Off under reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes pulse-ring {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+@utility animate-rise {
+  animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-grow-x {
+  animation: grow-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: left;
+}
+@utility animate-flow {
+  animation: flow-dash 1.1s linear infinite;
+}
+@utility animate-pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-grow-x,
+  .animate-flow,
+  .animate-pulse-ring {
+    animation: none;
+  }
+}

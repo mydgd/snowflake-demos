@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* dark: utilities follow the .dark class set by components/theme-provider.tsx */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Falcon Airways Ops Center — "night-shift store floor":
+ * near-black ink surfaces, signal-lime accent, coral for risk, teal for flow.
+ * Light mode is warm receipt paper with a deep olive accent.
+ */
+@layer base {
+  :root {
+    --brand-primary: #a8132a;
+    --brand-primary-foreground: #ffffff;
+
+    --background: #f6f2ea;
+    --foreground: #15171c;
+    --card: #ffffff;
+    --card-foreground: #15171c;
+    --popover: #ffffff;
+    --popover-foreground: #15171c;
+    --primary: var(--brand-primary);
+    --primary-foreground: var(--brand-primary-foreground);
+    --secondary: #ebe8df;
+    --secondary-foreground: #15171c;
+    --muted: #ebe8df;
+    --muted-foreground: #5f6270;
+    --accent: #ebe8df;
+    --accent-foreground: #15171c;
+    --destructive: #d23a1f;
+    --destructive-foreground: #ffffff;
+    --border: #dcd8cc;
+    --input: #dcd8cc;
+    --ring: var(--brand-primary);
+    --radius: 0.75rem;
+
+    --success: #157f5b;
+    --warning: #b26a00;
+    --risk: #d23a1f;
+    --flow: #0b7f95;
+    --panel: #15171c;
+    --panel-foreground: #f4f2ec;
+    --signal: #f2b84b;
+
+    --chart-1: #a8132a;
+    --chart-2: #0b7f95;
+    --chart-3: #c98a00;
+    --chart-4: #6e5ce6;
+    --chart-5: #6e5ce6;
+    --chart-grid: #e4e0d5;
+    --chart-axis: #6b6e7a;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-risk: var(--risk);
+  --color-flow: var(--flow);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-signal: var(--signal);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  .dark {
+    /* Falcon Airways "desert night": midnight ink, dune gold signal, falcon red risk, gulf teal flow */
+    --brand-primary: #f2b84b;
+    --brand-primary-foreground: #140d02;
+    --background: #070a12;
+    --foreground: #f1efe9;
+    --card: #0e1320;
+    --card-foreground: #f1efe9;
+    --popover: #151b2b;
+    --popover-foreground: #f1efe9;
+    --secondary: #161c2c;
+    --secondary-foreground: #f1efe9;
+    --muted: #161c2c;
+    --muted-foreground: #949bb0;
+    --accent: #1b2234;
+    --accent-foreground: #f1efe9;
+    --border: #202839;
+    --input: #273046;
+    --success: #3ddc97;
+    --warning: #ffb020;
+    --risk: #ff4d5e;
+    --flow: #3cc8d8;
+    --panel: #0a0f1b;
+    --panel-foreground: #f1efe9;
+    --signal: #f2b84b;
+    --chart-1: #f2b84b;
+    --chart-2: #3cc8d8;
+    --chart-3: #ff4d5e;
+    --chart-4: #9b8cff;
+    --chart-5: #3ddc97;
+    --chart-grid: #1a2131;
+    --chart-axis: #7f879c;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .bg-dotgrid {
+    background-image: radial-gradient(color-mix(in oklab, var(--panel-foreground) 14%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .pulse-dot { animation: pulse-dot 1.6s ease-out infinite; }
+  .flash-in { animation: flash-in 0.9s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .rise, .pulse-dot, .flash-in { animation: none; }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--signal) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@keyframes flash-in {
+  from { background: color-mix(in oklab, var(--signal) 22%, transparent); }
+  to { background: transparent; }
+}

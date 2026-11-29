@@ -1,0 +1,1 @@
+import o from"node:path";import{fileURLToPath as r}from"node:url";let t=o.dirname(r(import.meta.url));export default{output:"standalone",outputFileTracingRoot:t,turbopack:{root:t},typescript:{ignoreBuildErrors:!0},images:{unoptimized:!0},serverExternalPackages:["@snowflake/sar-sdk","snowflake-sdk"]};

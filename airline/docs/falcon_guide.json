@@ -1,0 +1,114 @@
+{
+ "title": "Falcon Airways Ops Center — Airline Demo Guide",
+ "eyebrow": "Airline · DXB hub · Snowflake end-to-end demo",
+ "subtitle": "A fictional Dubai-based airline run live on Snowflake: a streaming passenger journey and DXB terminal sensors, ML demand forecasting with what-if simulation, a DXB airport digital twin and real world route map, ops actions written back to Snowflake, and CoWork, a Cortex Agent that answers in English or Turkish.",
+ "accent": {"light": "#a8132a", "dark": "#f2b84b"},
+ "sources": [
+  "airline/sql/01_schema_and_dimensions.sql", "airline/sql/02_daily_flights.sql", "airline/sql/03_schedule_gates_crew_twin.sql",
+  "airline/sql/04_analytic_views.sql", "airline/sql/05_streaming_procedure.sql", "airline/sql/06_forecasting_and_capacity_plan.sql",
+  "airline/sql/07_semantic_view_and_agent.sql", "airline/Machine Learning/falcon_forecasting.ipynb", "airline/falcon-demo-app"
+ ],
+ "facts": [
+  {"k": "App", "v": "Open Falcon Airways Ops Center", "href": "https://b4bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"},
+  {"k": "Schema", "v": "DEMO.AIRLINE"},
+  {"k": "Agent (CoWork)", "v": "DEMO.AIRLINE.FALCON_AGENT"},
+  {"k": "Data", "v": "DXB hub + 30 destinations · 73 daily departures · 95K route×cabin×day rows (2024 → yesterday)"},
+  {"k": "Languages", "v": "English / Türkçe (header switch)"}
+ ],
+ "layers": [
+  {"name": "Sources (synthetic)", "items": [
+   {"title": "Network master data", "detail": "DXB and 30 destinations with real IATA codes and coordinates, five fleet types (A380, 777-300ER, 787-9, A350-900, 737 MAX 8), routes with great-circle distance and frequency, cabins with fares and elasticity.", "objects": ["AIRPORTS", "FLEET", "ROUTES", "CABINS"]},
+   {"title": "Dubai calendar", "detail": "Ramadan, Eid al-Fitr, Eid al-Adha, UAE National Day, winter holidays, Dubai Shopping Festival, GITEX, Dubai Airshow, summer VFR wave, DXB temperature, fare promotions.", "objects": ["CALENDAR", "FARE_PROMOTIONS"]},
+   {"title": "History", "detail": "Daily seats, passengers, unconstrained demand (spill), revenue, fuel, delays and OTP per route × cabin; hourly DXB terminal traffic with the four banks; crew roster.", "objects": ["DAILY_FLIGHTS", "HOURLY_TERMINAL_PAX", "CREW_ROSTER"]}
+  ]},
+  {"name": "Live in Snowflake", "items": [
+   {"title": "Today at DXB", "detail": "Today's 138 departures and arrivals with gates, delays and booked passengers; gate positions and DXB zones (runways, Terminals 1 & 3, Concourses A–D).", "objects": ["FLIGHT_SCHEDULE", "GATES", "TERMINAL_ZONES"]},
+   {"title": "Stream", "detail": "SP_STREAM_FALCON_EVENTS writes booking, check-in, security, bag and boarding scans plus one sensor reading per zone every 5 s while the app is open; it occasionally adds knock-on delays.", "objects": ["SP_STREAM_FALCON_EVENTS", "LIVE_SCANS", "LIVE_ZONE_SENSORS"]},
+   {"title": "Time-driven views", "detail": "Flight status, map position, gate state and conflicts are computed from the clock and delays, so the board moves on its own.", "objects": ["V_FLIGHT_STATUS", "V_GATE_STATUS", "V_CREW_STATUS", "V_FLIGHTS_ENRICHED"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "Demand forecasting", "detail": "SNOWFLAKE.ML.FORECAST, 18 series (region × cabin) on unconstrained demand with Dubai calendar features, 60-day backtest (WAPE 3–5%), 90-day forecast, feature importance.", "objects": ["FALCON_DEMAND_MODEL", "FORECAST_RESULTS", "FORECAST_BACKTEST", "FORECAST_FEATURE_IMPORTANCE"]},
+   {"title": "Capacity plan", "detail": "The forecast is allocated to routes and compared with seats: add frequency, upgauge, protect fares, downgauge.", "objects": ["CAPACITY_PLAN"]},
+   {"title": "CoWork", "detail": "A semantic view over network, today's flights, crew, forecast and capacity plan; a Cortex Agent with text-to-SQL and charts.", "objects": ["FALCON_SV", "FALCON_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Falcon Airways Ops Center", "detail": "Next.js on Snowflake App Runtime: Command Center, Network, Operations, Forecast Lab, Digital Twin, CoWork. EN/TR. Owner's-rights SQL with bound, allow-listed parameters.", "objects": ["FALCON_DEMO_APP"]},
+   {"title": "Write-back", "detail": "Reassign a gate, call standby crew, approve capacity changes. Each action updates Snowflake and is logged.", "objects": ["OPS_ACTIONS"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Command Center", "proves": "Live booking revenue and passenger scans from DXB; 30-day KPIs (revenue, pax, load factor, OTP, profit, spill); live world route map with airborne aircraft; hub status and alerts; revenue vs last year with Dubai events.", "feature": "App-driven streaming · Snowflake App Runtime"},
+  {"page": "Digital Twin", "proves": "DXB at its real 12/30 runway heading with Terminals 1 & 3 and Concourses A–D; zones coloured by live occupancy, queues and belt load; aircraft on assigned gates; 30-minute replay; route-network view on a real basemap.", "feature": "Real-time state on one platform"},
+  {"page": "Operations", "proves": "Gate conflicts on the next 8 hours, fixed with one click; crew shortages covered from standby; forecast-driven capacity changes approved. All written to Snowflake.", "feature": "Transactional write-back from the app"},
+  {"page": "Forecast Lab", "proves": "ML forecast with a 95% interval and backtest WAPE; levers for fares, event shock, capacity, crew, sandstorm and fuel show demand, spill, LF, revenue and profit change.", "feature": "Snowflake ML (ML.FORECAST)"},
+  {"page": "Network", "proves": "Year-over-year revenue, region margin, cabin mix, Dubai calendar effect, DXB bank rhythm, top routes with yield and spill, fleet performance.", "feature": "Governed analytics on one copy of data"},
+  {"page": "CoWork", "proves": "Questions in English or Turkish over the semantic view, with SQL and results shown; available as a popup on every page.", "feature": "Cortex Agent + semantic view"}
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to look after, and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds. Polling stops when the tab is hidden.",
+   "The route fires SP_STREAM_FALCON_EVENTS (20–45 scans per tick) without waiting for it, throttled to one batch every 4 s however many tabs are open.",
+   "Each batch writes passenger scans, one sensor reading per DXB zone with rule-based alerts (security over 25 min, belt over 95%, 3 or more late departures in a concourse), and sometimes adds a knock-on delay to an upcoming departure.",
+   "Flight status, positions on the world map and gate states come from views over the clock, so flights take off and land during the demo.",
+   "Live tables are trimmed to 24 hours of scans and 30 minutes of sensor history, which is what the twin replays."
+  ]
+ },
+ "objects": [
+  {"type": "Table", "name": "DEMO.AIRLINE.DAILY_FLIGHTS", "purpose": "Route × cabin × day seats, pax, demand, revenue, fuel, delay, OTP"},
+  {"type": "Table", "name": "DEMO.AIRLINE.FLIGHT_SCHEDULE", "purpose": "Today's DXB departures/arrivals with gates and delays"},
+  {"type": "Table", "name": "DEMO.AIRLINE.TERMINAL_ZONES / GATES", "purpose": "DXB twin layout and 62 contact gates"},
+  {"type": "Table", "name": "DEMO.AIRLINE.CREW_ROSTER", "purpose": "Crew required vs available by day and rank"},
+  {"type": "View", "name": "DEMO.AIRLINE.V_FLIGHTS_ENRICHED", "purpose": "Fact joined to routes, airports, cabins, calendar, with profit, ASK and RPK"},
+  {"type": "View", "name": "DEMO.AIRLINE.V_FLIGHT_STATUS", "purpose": "Live status, map progress and gate conflicts"},
+  {"type": "View", "name": "DEMO.AIRLINE.V_GATE_STATUS / V_CREW_STATUS", "purpose": "Gate board and crew coverage"},
+  {"type": "Procedure", "name": "DEMO.AIRLINE.SP_STREAM_FALCON_EVENTS", "purpose": "Live scan and sensor generator"},
+  {"type": "ML model", "name": "DEMO.AIRLINE.FALCON_DEMAND_MODEL", "purpose": "Multi-series demand forecast (FALCON_DEMAND_BT for the backtest)"},
+  {"type": "Table", "name": "DEMO.AIRLINE.FORECAST_RESULTS / CAPACITY_PLAN", "purpose": "90-day forecast and route-level capacity recommendations"},
+  {"type": "Table", "name": "DEMO.AIRLINE.OPS_ACTIONS", "purpose": "Actions written by the app"},
+  {"type": "Semantic view", "name": "DEMO.AIRLINE.FALCON_SV", "purpose": "Governed metrics for CoWork"},
+  {"type": "Agent", "name": "DEMO.AIRLINE.FALCON_AGENT", "purpose": "CoWork: Cortex Agent with text-to-SQL and charts"},
+  {"type": "App", "name": "DEMO.AIRLINE.FALCON_DEMO_APP", "purpose": "Falcon Airways Ops Center (Snowflake App Runtime)"}
+ ],
+ "script": {
+  "duration": "About 12 minutes. Open the app 5 minutes early so the stream builds some history for the twin replay.",
+  "prep": [
+   "Open the app and check LIVE is on (gold pill) and the revenue counter is moving.",
+   "Pick the language for the audience with the EN | TR switch.",
+   "Warm up CoWork with one question; the first answer takes about 20–30 s.",
+   "Have airline/Machine Learning/falcon_forecasting.ipynb open in a second tab.",
+   "Before a repeat demo, re-run airline/sql/03 and 04 to restore today's schedule, gate conflicts and crew gaps."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook", "click": "Command Center: point at the large number and the passenger journey stream.", "say": "This is Falcon Airways' DXB hub right now. Every 5 seconds Snowflake generates bookings, check-ins, security, bag and boarding scans, and it only runs while this screen is open.", "proof": "The counter and the stream move; bookings, boarded, bags and security counts tick up."},
+   {"time": "1:00", "title": "Network at a glance", "click": "Show the KPI strip and the route map; hover LHR, then SYD.", "say": "Thirty-day revenue, load factor and on-time performance, with spill: passengers we turned away because flights were full. Each arc is a real great circle from DXB, and the aircraft are flights airborne at this moment.", "proof": "Load factor is about 95% and spill is about 40K passengers, which sets up the capacity story."},
+   {"time": "2:30", "title": "DXB digital twin", "click": "Digital Twin → DXB airport. Click T3 Security, then Concourse B.", "say": "This is DXB at its real runway heading, 12L/30R and 12R/30L, with Terminals 1 and 3 and Concourses A to D. Zones colour by live occupancy and queues, and the aircraft sit on the gates Snowflake assigned.", "proof": "Queue minutes, sparkline and the next departures from the concourse; pulsing red outlines mark alerts."},
+   {"time": "4:00", "title": "Replay and alerts", "click": "Press Replay 30 min, then Back to live. Point at the red aircraft (gate conflict).", "say": "We keep 30 minutes of sensor history so the duty manager can see how a queue built up. That red aircraft is a gate conflict, two flights on one gate within 50 minutes.", "proof": "The map replays; the alerts panel links to Operations."},
+   {"time": "5:00", "title": "Act: write back", "click": "Operations → Reassign on a conflict row; then Call standby on a crew gap; tick two URGENT capacity rows → Approve.", "say": "Each of these is a write to Snowflake. The gate moves on the twin, standby crew close the gap, and the capacity changes go to network planning.", "proof": "Toast messages; the Actions log fills from DEMO.AIRLINE.OPS_ACTIONS; the conflict disappears from the twin."},
+   {"time": "6:30", "title": "Forecast", "click": "Forecast Lab (all regions). Point at the forecast, the band and UAE National Day / winter peak.", "say": "This is SNOWFLAKE.ML.FORECAST trained in SQL from the notebook on 18 region-and-cabin series with the Dubai calendar. Backtest error is under 5%.", "proof": "The WAPE in the subtitle; the feature importance panel puts trade shows, summer, promotions and Ramadan on top."},
+   {"time": "7:30", "title": "What-if", "click": "Presets: Mega event, then Upgauge to A380, then Shamal sandstorm, then Jet fuel spike.", "say": "A mega event adds spill we can't carry; upgauging turns it into revenue; a four-day sandstorm and a fuel spike show the hit to profit, all in seconds on governed data.", "proof": "Demand, carried pax, LF, revenue, profit and spill deltas in the dark panel; the scenario line and spill bars."},
+   {"time": "9:00", "title": "Network analytics", "click": "Network → click Asia Pacific, switch to Business, then 1y.", "say": "Same data, analyst view: year over year, the Dubai calendar effect (Eid lift, Ramadan dip) and the DXB bank rhythm.", "proof": "Filters live in the URL; routes ranked with yield and spill."},
+   {"time": "10:00", "title": "CoWork in English", "click": "Ask CoWork popup → 'Which URGENT routes need an upgauge or extra frequency?'", "say": "CoWork is a Cortex Agent over a semantic view: governed metric definitions, not a chatbot guessing at tables.", "proof": "Answer with numbers, a result table and the generated SQL."},
+   {"time": "11:00", "title": "CoWork in Turkish", "click": "Switch to TR → 'Bugün hangi kalkışlarda kapı çakışması var?'", "say": "Same agent, same governed data, answering in Turkish about today's live board.", "proof": "A Turkish answer listing gates and flight numbers."},
+   {"time": "12:00", "title": "Close", "click": "Back to Command Center.", "say": "One platform for streaming, analytics, ML, an app and an agent, on one copy of the data, with no data movement.", "proof": "Everything shown runs in DEMO.AIRLINE."}
+  ],
+  "questions": [
+   {"en": "Which routes had the highest load factor and spill in the last 30 days?", "tr": "Son 30 günde doluluk oranı ve kaçan talebi en yüksek hatlar hangileri?"},
+   {"en": "How did Eid al-Fitr affect South Asia demand compared to a normal week?", "tr": "Ramazan Bayramı Güney Asya talebini normal bir haftaya göre nasıl etkiledi?"},
+   {"en": "Which departures today have gate conflicts or delays over 30 minutes?", "tr": "Bugün hangi kalkışlarda kapı çakışması veya 30 dakikayı aşan rötar var?", "note": "Live board: the answer changes as flights move and after Reassign."},
+   {"en": "Show forecast Business class demand by region for the next 30 days", "tr": "Önümüzdeki 30 gün için bölge bazında Business sınıfı talep tahminini göster"},
+   {"en": "Which URGENT routes need an upgauge or extra frequency?", "tr": "Hangi ACİL hatlar daha büyük uçak veya ek sefer gerektiriyor?", "note": "Pairs with the Approve step on Operations."},
+   {"en": "What is the operating margin and OTP by aircraft type this quarter?", "tr": "Bu çeyrekte uçak tipine göre faaliyet marjı ve zamanında kalkış oranı nedir?"}
+  ],
+  "faq": [
+   {"q": "Is this real-time data?", "a": "The data is synthetic but generated inside Snowflake while the app is open: a stored procedure writes scans and sensor readings every 5 s, and flight status comes from views over the clock. In production the same tables would be fed by Snowpipe Streaming or Openflow from DCS, BHS and gate systems."},
+   {"q": "How accurate is the forecast?", "a": "The 60-day backtest WAPE is 3–5% by region. It is synthetic data with clear seasonality; on real data expect higher error, and the same notebook shows how to measure it."},
+   {"q": "Is the airport map real?", "a": "The route map uses the Natural Earth world basemap and real airport coordinates. The DXB view is a schematic based on the real layout: runway headings, the order of Concourses D, C, B and A, and Terminals 1 and 3. It is not survey-grade geometry."},
+   {"q": "Security and access?", "a": "The app runs inside Snowflake with owner's-rights SQL, allow-listed and bound parameters, and RBAC on DEMO.AIRLINE. CoWork queries only through the semantic view, and app access is granted with a service role."},
+   {"q": "Where does the app run, and what does it cost?", "a": "On Snowflake App Runtime in your account; there is no external hosting. Warehouse cost comes from the live tick (a few small queries every 5 s, only while open) and agent questions; the forecast trains in a few minutes on demand."}
+  ],
+  "close": "Falcon Airways shows one governed copy of data serving live operations, analytics, ML forecasting, write-back actions, a digital twin and an AI agent, all built and run in Snowflake."
+ },
+ "footer": "Falcon Airways is fictional and all data is synthetic. Rebuild it from airline/sql/01–07 and the forecasting notebook."
+}

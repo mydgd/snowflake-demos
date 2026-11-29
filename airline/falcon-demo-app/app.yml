@@ -1,0 +1,26 @@
+version: 2
+runtime: node
+
+name: FALCON_DEMO_APP
+schema: AIRLINE
+database: DEMO
+query_warehouse: ADAPTIVE_WH
+compute_resource: SERVERLESS
+url_prefix: airline
+label: 'Falcon Airways Ops Center'
+description: 'Falcon Airways DXB hub control centre: live passenger and terminal stream, network analytics, ops actions, AI forecast simulation, DXB airport digital twin and CoWork, a Cortex Agent assistant.'
+icon: public/icon.svg
+
+install:
+  commands:
+    - ['npm', 'install', '--include=dev']
+
+build:
+  commands:
+    - ['npm', 'run', 'build']
+    - ['cp', '-r', '.next/static', '.next/standalone/.next']
+    - ['cp', '-r', 'public', '.next/standalone']
+    - ['rm', '-rf', 'node_modules']
+
+run:
+  command: ['node', '.next/standalone/server.js']

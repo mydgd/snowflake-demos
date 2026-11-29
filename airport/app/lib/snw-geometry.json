@@ -1,0 +1,688 @@
+{
+ "source": "Generated from DEMO.AIRPORT.GATES / BAGGAGE_ZONES / RUNWAYS / PAX_FLOW",
+ "width": 1600,
+ "height": 980,
+ "runways": [
+  {
+   "id": "RWY1",
+   "designator": "09L/27R",
+   "use": "ARRIVALS",
+   "x1": 120,
+   "y1": 70,
+   "x2": 1480,
+   "y2": 70
+  },
+  {
+   "id": "RWY2",
+   "designator": "09R/27L",
+   "use": "DEPARTURES",
+   "x1": 120,
+   "y1": 150,
+   "x2": 1480,
+   "y2": 150
+  }
+ ],
+ "taxiway": {
+  "y": 205,
+  "x1": 120,
+  "x2": 1480
+ },
+ "rwyLinks": [
+  {
+   "x": 150,
+   "y1": 150,
+   "y2": 205
+  },
+  {
+   "x": 1450,
+   "y1": 150,
+   "y2": 205
+  },
+  {
+   "x": 1100,
+   "y1": 70,
+   "y2": 205
+  },
+  {
+   "x": 700,
+   "y1": 70,
+   "y2": 205
+  }
+ ],
+ "departure": {
+  "lineupX": 150,
+  "rotateX": 1100,
+  "exitX": 1650
+ },
+ "arrival": {
+  "startX": -160,
+  "startY": 30,
+  "touchX": 260,
+  "exitX": 1100
+ },
+ "terminals": [
+  {
+   "id": "T1",
+   "x": 280,
+   "y": 440,
+   "w": 360,
+   "h": 120
+  },
+  {
+   "id": "T2",
+   "x": 960,
+   "y": 440,
+   "w": 360,
+   "h": 120
+  }
+ ],
+ "piers": [
+  {
+   "id": "A",
+   "terminal": "T1",
+   "x": 346,
+   "y": 240,
+   "w": 28,
+   "h": 200,
+   "anchorX": 360,
+   "anchorY": 430
+  },
+  {
+   "id": "B",
+   "terminal": "T1",
+   "x": 546,
+   "y": 240,
+   "w": 28,
+   "h": 200,
+   "anchorX": 560,
+   "anchorY": 430
+  },
+  {
+   "id": "C",
+   "terminal": "T2",
+   "x": 1026,
+   "y": 240,
+   "w": 28,
+   "h": 200,
+   "anchorX": 1040,
+   "anchorY": 430
+  },
+  {
+   "id": "D",
+   "terminal": "T2",
+   "x": 1226,
+   "y": 240,
+   "w": 28,
+   "h": 200,
+   "anchorX": 1240,
+   "anchorY": 430
+  }
+ ],
+ "remoteApron": {
+  "x": 670,
+  "y": 255,
+  "w": 260,
+  "h": 180,
+  "anchorX": 800,
+  "anchorY": 430
+ },
+ "baggageHall": {
+  "x": 280,
+  "y": 620,
+  "w": 1040,
+  "h": 200
+ },
+ "reclaimHall": {
+  "x": 280,
+  "y": 860,
+  "w": 1040,
+  "h": 80
+ },
+ "gates": [
+  {
+   "id": "A1",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 315,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "A2",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 405,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "A3",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 315,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "A4",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 405,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "A5",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 315,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "A6",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 405,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "A7",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 315,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "A8",
+   "terminal": "T1",
+   "pier": "A",
+   "type": "CONTACT",
+   "x": 405,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B1",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 515,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "B2",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 605,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "B3",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 515,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B4",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 605,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B5",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 515,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B6",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 605,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B7",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 515,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "B8",
+   "terminal": "T1",
+   "pier": "B",
+   "type": "CONTACT",
+   "x": 605,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C1",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 995,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "C2",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 1085,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "C3",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 995,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C4",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 1085,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C5",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 995,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C6",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 1085,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C7",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 995,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "C8",
+   "terminal": "T2",
+   "pier": "C",
+   "type": "CONTACT",
+   "x": 1085,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D1",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1195,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "D2",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1285,
+   "y": 270,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "D3",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1195,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D4",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1285,
+   "y": 318,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D5",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1195,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D6",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1285,
+   "y": 366,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D7",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1195,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "D8",
+   "terminal": "T2",
+   "pier": "D",
+   "type": "CONTACT",
+   "x": 1285,
+   "y": 414,
+   "maxBody": "NARROW"
+  },
+  {
+   "id": "R1",
+   "terminal": "T1",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 700,
+   "y": 300,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R2",
+   "terminal": "T1",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 767,
+   "y": 300,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R3",
+   "terminal": "T1",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 834,
+   "y": 300,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R4",
+   "terminal": "T1",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 901,
+   "y": 300,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R5",
+   "terminal": "T2",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 700,
+   "y": 390,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R6",
+   "terminal": "T2",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 767,
+   "y": 390,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R7",
+   "terminal": "T2",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 834,
+   "y": 390,
+   "maxBody": "WIDE"
+  },
+  {
+   "id": "R8",
+   "terminal": "T2",
+   "pier": "REMOTE",
+   "type": "REMOTE",
+   "x": 901,
+   "y": 390,
+   "maxBody": "WIDE"
+  }
+ ],
+ "zones": [
+  {
+   "id": "CHK_T1",
+   "name": "Check-in T1",
+   "type": "CHECKIN",
+   "terminal": "T1",
+   "capacity": 4200,
+   "x": 460,
+   "y": 500
+  },
+  {
+   "id": "CHK_T2",
+   "name": "Check-in T2",
+   "type": "CHECKIN",
+   "terminal": "T2",
+   "capacity": 4200,
+   "x": 1140,
+   "y": 500
+  },
+  {
+   "id": "MU_A",
+   "name": "Makeup A",
+   "type": "MAKEUP",
+   "terminal": "T1",
+   "capacity": 2000,
+   "x": 440,
+   "y": 780
+  },
+  {
+   "id": "MU_B",
+   "name": "Makeup B",
+   "type": "MAKEUP",
+   "terminal": "T1",
+   "capacity": 2000,
+   "x": 620,
+   "y": 780
+  },
+  {
+   "id": "MU_C",
+   "name": "Makeup C",
+   "type": "MAKEUP",
+   "terminal": "T2",
+   "capacity": 2000,
+   "x": 980,
+   "y": 780
+  },
+  {
+   "id": "MU_D",
+   "name": "Makeup D",
+   "type": "MAKEUP",
+   "terminal": "T2",
+   "capacity": 2000,
+   "x": 1160,
+   "y": 780
+  },
+  {
+   "id": "RC1",
+   "name": "Reclaim Belt 1",
+   "type": "RECLAIM",
+   "terminal": "T1",
+   "capacity": 900,
+   "x": 330,
+   "y": 900
+  },
+  {
+   "id": "RC2",
+   "name": "Reclaim Belt 2",
+   "type": "RECLAIM",
+   "terminal": "T1",
+   "capacity": 900,
+   "x": 430,
+   "y": 900
+  },
+  {
+   "id": "RC3",
+   "name": "Reclaim Belt 3",
+   "type": "RECLAIM",
+   "terminal": "T1",
+   "capacity": 900,
+   "x": 530,
+   "y": 900
+  },
+  {
+   "id": "RC4",
+   "name": "Reclaim Belt 4",
+   "type": "RECLAIM",
+   "terminal": "T1",
+   "capacity": 900,
+   "x": 630,
+   "y": 900
+  },
+  {
+   "id": "RC5",
+   "name": "Reclaim Belt 5",
+   "type": "RECLAIM",
+   "terminal": "T2",
+   "capacity": 900,
+   "x": 970,
+   "y": 900
+  },
+  {
+   "id": "RC6",
+   "name": "Reclaim Belt 6",
+   "type": "RECLAIM",
+   "terminal": "T2",
+   "capacity": 900,
+   "x": 1070,
+   "y": 900
+  },
+  {
+   "id": "RC7",
+   "name": "Reclaim Belt 7",
+   "type": "RECLAIM",
+   "terminal": "T2",
+   "capacity": 900,
+   "x": 1170,
+   "y": 900
+  },
+  {
+   "id": "RC8",
+   "name": "Reclaim Belt 8",
+   "type": "RECLAIM",
+   "terminal": "T2",
+   "capacity": 900,
+   "x": 1270,
+   "y": 900
+  },
+  {
+   "id": "SCR_T1",
+   "name": "Hold Screening T1",
+   "type": "SCREENING",
+   "terminal": "T1",
+   "capacity": 3600,
+   "x": 420,
+   "y": 660
+  },
+  {
+   "id": "SCR_T2",
+   "name": "Hold Screening T2",
+   "type": "SCREENING",
+   "terminal": "T2",
+   "capacity": 3600,
+   "x": 1180,
+   "y": 660
+  },
+  {
+   "id": "SORTER",
+   "name": "Central Sorter",
+   "type": "SORTER",
+   "terminal": null,
+   "capacity": 9000,
+   "x": 800,
+   "y": 700
+  }
+ ],
+ "checkpoints": [
+  {
+   "id": "CHK_T1",
+   "type": "CHECKIN",
+   "terminal": "T1",
+   "x": 420,
+   "y": 580
+  },
+  {
+   "id": "CHK_T2",
+   "type": "CHECKIN",
+   "terminal": "T2",
+   "x": 1100,
+   "y": 580
+  },
+  {
+   "id": "SEC_T1",
+   "type": "SECURITY",
+   "terminal": "T1",
+   "x": 560,
+   "y": 600
+  },
+  {
+   "id": "SEC_T2",
+   "type": "SECURITY",
+   "terminal": "T2",
+   "x": 960,
+   "y": 600
+  }
+ ]
+}
