@@ -5,9 +5,6 @@ USE ROLE SYSADMIN;
 USE WAREHOUSE ADAPTIVE_WH;
 USE SCHEMA DEMO.AIRPORT;
 
--- (safety for older installs: widen CTAS-derived column)
-ALTER TABLE GATE_ASSIGNMENTS ALTER COLUMN ASSIGNED_BY SET DATA TYPE VARCHAR(64);
-
 -- ---------------------------------------------------------------------
 -- Live occupancy + at-risk transfer bags (relative to the replay clock)
 -- ---------------------------------------------------------------------

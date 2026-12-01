@@ -1,4 +1,11 @@
 -- =====================================================================
+-- Enable Cortex cross-region inference to ALL regions (account-level).
+-- Run once per account BEFORE the demo setup. Requires ACCOUNTADMIN.
+-- =====================================================================
+USE ROLE ACCOUNTADMIN;
+ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION';
+
+-- =====================================================================
 -- SnowPort International (SNW) - FULL SETUP (01..06 in one script)
 -- Run top-to-bottom in a new account as a role that can create
 -- warehouses/databases (SYSADMIN). Generated from 01_setup.sql .. 06_agent.sql.
@@ -973,9 +980,6 @@ AS SELECT DOC_ID, DOC_TYPE, TITLE, CATEGORY, DOC_TS, LOCATION, SEVERITY, ROOT_CA
 USE ROLE SYSADMIN;
 USE WAREHOUSE ADAPTIVE_WH;
 USE SCHEMA DEMO.AIRPORT;
-
--- (safety for older installs: widen CTAS-derived column)
-ALTER TABLE GATE_ASSIGNMENTS ALTER COLUMN ASSIGNED_BY SET DATA TYPE VARCHAR(64);
 
 -- ---------------------------------------------------------------------
 -- Live occupancy + at-risk transfer bags (relative to the replay clock)
