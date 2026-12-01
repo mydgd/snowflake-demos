@@ -5,7 +5,7 @@
       "cachePath": "/workspace/.snowflake/cortex/skills/industry-demo-builder",
       "hashMethod": "path_md5_listing_v1",
       "installFolderHash": "sha256:dc013b35461682fe52783b38314f8e54c39ff777459ceef96c7e18e6dfa2b1d8",
-      "isModified": false,
+      "isModified": true,
       "lastFetched": "2026-11-29T17:36:08.648Z",
       "pluginFqn": "USER$MAYDOGDU.SKILL_SHARING.INDUSTRY_DEMO_BUILDER",
       "skills": [
