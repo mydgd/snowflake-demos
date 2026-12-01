@@ -32,9 +32,9 @@ airport/
 
 ## 1. (Optional) Enable cross-region LLM inference
 
-Run this if the account's region doesn't host the Cortex models the agent and AI functions use.
+The setup uses an **Anthropic model** (`claude-sonnet-4-5`) in `AI_COMPLETE`. That call is in `03_replay_analytics.sql`, where it rates incident severity and writes impact summaries. Many regions don't host Anthropic models natively. If yours doesn't, step 2 fails at that statement. You have two options:
 
-Open `sql/00_optional_enable_cross_region_llm.sql` and **Run All**:
+**Option 1: enable cross-region inference.** Open `sql/00_optional_enable_cross_region_llm.sql` and **Run All**:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
@@ -43,26 +43,65 @@ ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION';
 
 > With this setting, AI requests may be processed outside the account's region. Check the customer's data-residency rules before turning it on.
 
+**Option 2: use a model that is already available in your account.** No `ACCOUNTADMIN` needed. In `03_replay_analytics.sql`, and in `00_full_setup.sql` if you use it, replace the model in the `AI_COMPLETE` call:
+
+```sql
+AI_COMPLETE(
+  model => 'claude-sonnet-4-5',   -- change to a model available in your region, e.g. 'llama3.1-70b' or 'mistral-large2'
+  ...
+```
+
+Check which models your region supports in the Snowflake docs (Cortex AI functions, "Availability"). The agent (`06_agent.sql`) uses `orchestration: auto`, so it picks an available model on its own and needs no change.
+
 ---
 
-## 2. Run the full setup script
+## 2. Run the setup
 
-Open `sql/00_full_setup.sql` and **Run All**. It runs as `SYSADMIN` and:
+> **Either** run `sql/00_full_setup.sql` (one file, everything)
+>
+> **or, alternatively,** run the individual scripts `01` → `06` below, in order.
+>
+> Do one or the other, not both. The result is the same.
+
+### Option A: run `00_full_setup.sql` (recommended)
+
+Open `sql/00_full_setup.sql` and **Run All**. That's all you need for step 2. It runs as `SYSADMIN` and:
 
 1. Creates `ADAPTIVE_WH` if it doesn't exist (Adaptive, `MAX_QUERY_PERFORMANCE_LEVEL = XSMALL`)
 2. Creates database `DEMO` and schema `DEMO.AIRPORT`
-3. Runs each part in order:
+3. Runs the contents of `01` through `06` (table below) in order
 
-| Part | What it builds |
-|---|---|
-| `01_setup.sql` | Reference data: gates, stands, runways, baggage zones, airlines, `ACTIONS_LOG` |
-| `02_data.sql` | Synthetic data for 7 days of history plus today: flights, turnarounds, gate assignments, bag scans, pax flow, incidents, SOPs |
-| `03_replay_analytics.sql` | Replay clock, `SNW_REPLAY_TICK`, **`SNW_REPLAY` task (every 1 min, resumed)**, dynamic tables |
-| `04_semantic_views.sql` | Two semantic views (flight ops and baggage) with verified queries |
-| `05_search.sql` | `V_OPS_KNOWLEDGE` view and the `CSS_OPS_KNOWLEDGE` Cortex Search service |
-| `06_agent.sql` | Write-back procedures (`REASSIGN_GATE`, `REBOOK_BAG`, `GET_AT_RISK_BAGS`) and the `AIRPORT_OPS_AGENT` agent |
+Do **not** also run the individual files afterwards.
 
-If one part fails, fix it and re-run from that part's `-- >>>> 0X_… <<<<` divider. Every statement uses `CREATE OR REPLACE` / `IF NOT EXISTS`, so re-running is safe.
+### Option B (alternative): run the individual scripts in order
+
+Run these **in this order**, each with **Run All**, and wait for each one to finish before starting the next.
+
+First, run this once in a worksheet, because the individual files don't create the database:
+
+```sql
+USE ROLE SYSADMIN;
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
+CREATE DATABASE IF NOT EXISTS DEMO;
+```
+
+Then run the six files:
+
+| Order | Part | What it builds |
+|---|---|---|
+| 1 | `01_setup.sql` | Schema `DEMO.AIRPORT` and reference data: gates, stands, runways, baggage zones, airlines, `ACTIONS_LOG` |
+| 2 | `02_data.sql` | Synthetic data for 7 days of history plus today: flights, turnarounds, gate assignments, bag scans, pax flow, incidents, SOPs |
+| 3 | `03_replay_analytics.sql` | Replay clock, `SNW_REPLAY_TICK`, **`SNW_REPLAY` task (every 1 min, resumed)**, dynamic tables, AI incident triage (`AI_COMPLETE`, see step 1) |
+| 4 | `04_semantic_views.sql` | Two semantic views (flight ops and baggage) with verified queries |
+| 5 | `05_search.sql` | `V_OPS_KNOWLEDGE` view and the `CSS_OPS_KNOWLEDGE` Cortex Search service |
+| 6 | `06_agent.sql` | Write-back procedures (`REASSIGN_GATE`, `REBOOK_BAG`, `GET_AT_RISK_BAGS`) and the `AIRPORT_OPS_AGENT` agent |
+
+### If something fails
+
+- **Option A:** fix the error, then select from that part's `-- >>>> 0X_… <<<<` divider to the end of the file and run the selection.
+- **Option B:** fix the error, re-run the failed file, then continue with the next one.
+
+Statements use `CREATE OR REPLACE` / `IF NOT EXISTS`, so re-running a part is safe. Re-running `02_data.sql` regenerates the data, so re-run `03` to `06` after it.
 
 ---
 
@@ -139,5 +178,5 @@ DROP SCHEMA IF EXISTS DEMO.AIRPORT;
 |---|---|
 | `Replay clock is empty` in the app | `CALL DEMO.AIRPORT.SNW_RESET_REPLAY(570, 10);` |
 | Map or flight board frozen | Check that the `SNW_REPLAY` task is `started` and `ADAPTIVE_WH` exists |
-| Agent or AI errors about model availability | Run step 1 (cross-region) |
+| `Model claude-sonnet-4-5 is unavailable` (or similar) in `03_replay_analytics.sql` | Step 1: enable cross-region, or switch `AI_COMPLETE` to a model available in your region |
 | `Insufficient privileges` creating the warehouse | Run as a role with `CREATE WAREHOUSE` on the account |
