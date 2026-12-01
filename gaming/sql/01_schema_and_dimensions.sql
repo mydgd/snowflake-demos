@@ -1,6 +1,7 @@
 -- Snow Studios mobile gaming demo — 01: schema, dimensions, players
 -- Synthetic data: 4 titles, 6 countries, 2 platforms, 6 UA networks, ~1M players installed 2025-01-01 → yesterday.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.MOBILE_GAMING COMMENT = 'Snow Studios mobile gaming demo (product analytics, A/B, UA, LTV, live telemetry)';
 USE SCHEMA DEMO.MOBILE_GAMING;
 

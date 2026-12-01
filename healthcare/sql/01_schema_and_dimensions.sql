@@ -1,6 +1,7 @@
 -- Snow Health hospital-network demo — 01: schema and dimension tables (synthetic data, no PHI)
 -- Run as SYSADMIN on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.HEALTHCARE;
 
 -- 8 hospitals across Turkish regions, 3 tiers

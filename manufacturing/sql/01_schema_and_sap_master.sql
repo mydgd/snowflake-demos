@@ -2,6 +2,7 @@
 -- SAP ERP side of the story: plants (T001W), work centres/lines (CRHD), equipment (EQUI), materials (MARA), BOM (STPO).
 -- Run as SYSADMIN on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.MANUFACTURING COMMENT='Snow Factory: SAP ERP + IoT machine telemetry manufacturing demo';
 
 -- T001W: 4 plants in Turkey

@@ -4,6 +4,7 @@
 -- is generated from GATES / BAGGAGE_ZONES / RUNWAYS coordinates.
 -- =====================================================================
 USE ROLE SYSADMIN;
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 USE WAREHOUSE ADAPTIVE_WH;
 CREATE SCHEMA IF NOT EXISTS DEMO.AIRPORT COMMENT = 'SnowPort International (SNW) airport ops + baggage demo';
 USE SCHEMA DEMO.AIRPORT;

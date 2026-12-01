@@ -1,6 +1,7 @@
 -- Snow Logistics (European 3PL / road freight) demo — 01: schema and dimension tables (synthetic data)
 -- Run as SYSADMIN on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.LOGISTICS;
 
 -- 12 European hubs with real coordinates

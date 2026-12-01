@@ -2,6 +2,7 @@
 -- Synthetic data: e-commerce web + mobile app, 8 markets in 4 regions, 3 platforms, 6 acquisition channels,
 -- 8 product categories, ~700k users signed up 2025-01-01 → yesterday. Run as SYSADMIN on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.PRODUCT_ANALYTICS COMMENT = 'Snow Shop product analytics demo (funnels, retention, metric tree, user flows, A/B, forecasting, live telemetry)';
 USE SCHEMA DEMO.PRODUCT_ANALYTICS;
 

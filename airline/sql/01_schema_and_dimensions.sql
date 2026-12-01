@@ -1,6 +1,7 @@
 -- Falcon Airways (DXB hub) demo — 01: schema and dimension tables (synthetic data)
 -- Run as SYSADMIN on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.AIRLINE;
 
 -- DXB hub + 30 destinations with real IATA codes and coordinates

@@ -1,6 +1,7 @@
 -- Snow Bank retail banking demo — 01: schema and dimension tables (synthetic data)
 -- Run on ADAPTIVE_WH.
 
+CREATE ADAPTIVE WAREHOUSE IF NOT EXISTS ADAPTIVE_WH MAX_QUERY_PERFORMANCE_LEVEL = XSMALL;
 CREATE SCHEMA IF NOT EXISTS DEMO.BANKING;
 
 -- 16 branches across 5 Turkish regions, 3 formats
