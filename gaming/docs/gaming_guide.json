@@ -1,0 +1,488 @@
+{
+ "title": "Snow Studios Live Ops — Mobile Gaming Demo Guide",
+ "eyebrow": "Mobile gaming · Snowflake end-to-end demo",
+ "subtitle": "A mobile game studio with four titles run live on Snowflake: near real-time device telemetry, Amplitude/Mixpanel-style product analytics on raw events, A/B tests with statistics in SQL, user acquisition and predicted LTV, an ML forecast with what-if simulation, write-back actions and CoWork — a Cortex Agent that answers in English or Turkish.",
+ "accent": {
+  "light": "#6d28d9",
+  "dark": "#a78bfa"
+ },
+ "sources": [
+  "gaming/sql/01_schema_and_dimensions.sql",
+  "gaming/sql/02_activity_and_daily_kpis.sql",
+  "gaming/sql/03_events_servers_live.sql",
+  "gaming/sql/04_analytic_views.sql",
+  "gaming/sql/05_streaming_procedure.sql",
+  "gaming/sql/06_forecasting_ltv_ua_plan.sql",
+  "gaming/sql/07_semantic_view_and_agent.sql",
+  "gaming/Machine Learning/gaming_forecasting.ipynb",
+  "gaming/gaming-demo-app"
+ ],
+ "facts": [
+  {
+   "k": "App",
+   "v": "Open Snow Studios Live Ops"
+  },
+  {
+   "k": "Schema",
+   "v": "DEMO.MOBILE_GAMING"
+  },
+  {
+   "k": "Agent (CoWork)",
+   "v": "DEMO.MOBILE_GAMING.GAMING_AGENT"
+  },
+  {
+   "k": "Data",
+   "v": "4 titles · 6 markets · 1.36M players · 20M player-days · 6M raw device events (7 days) · Jan 2025 → yesterday"
+  },
+  {
+   "k": "Languages",
+   "v": "English / Türkçe (header switch)"
+  }
+ ],
+ "layers": [
+  {
+   "name": "Sources (synthetic)",
+   "items": [
+    {
+     "title": "Game & market master data",
+     "detail": "Titles and genres, countries with coordinates and CPI/ARPU multipliers, device models with tier, FPS and crash profiles, ad networks, UA campaigns, offers, calendar with holidays.",
+     "objects": [
+      "TITLES",
+      "COUNTRIES",
+      "DEVICES",
+      "UA_NETWORKS",
+      "CAMPAIGNS",
+      "OFFERS",
+      "CALENDAR"
+     ]
+    },
+    {
+     "title": "Players, activity and UA",
+     "detail": "1.36M players with install date, device, UA source, campaign and A/B variant; 20M player-day rows of sessions, playtime, IAP and ad revenue; daily UA spend, impressions, clicks, installs; live-ops events with lift.",
+     "objects": [
+      "PLAYERS",
+      "PLAYER_ACTIVITY",
+      "PLAYER_SUMMARY",
+      "DAILY_KPIS",
+      "UA_DAILY",
+      "LIVEOPS_EVENTS",
+      "AB_ASSIGNMENTS"
+     ]
+    },
+    {
+     "title": "Raw device events",
+     "detail": "6M Amplitude/Mixpanel-style events (session_start, level_complete, ad_impression, purchase, app_crash…) with a JSON properties payload (fps, latency, level, revenue).",
+     "objects": [
+      "GAME_EVENTS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Live in Snowflake",
+   "items": [
+    {
+     "title": "Device event stream",
+     "detail": "Stored procedure called by the app every 5 s while it is open: 40–120 device events from real players plus one health snapshot per game-server cluster with rule-based alerts.",
+     "objects": [
+      "SP_STREAM_GAME_EVENTS",
+      "LIVE_GAME_EVENTS",
+      "LIVE_SERVER_METRICS"
+     ]
+    },
+    {
+     "title": "Product analytics views",
+     "detail": "Ordered funnel, weekly retention cohorts, retention curve with cumulative ARPU, DAU/WAU/MAU, device health, UA performance and A/B results with a two-proportion z-test — all plain SQL views.",
+     "objects": [
+      "V_FUNNEL",
+      "V_RETENTION_COHORTS",
+      "RETENTION_CURVE",
+      "V_ENGAGEMENT",
+      "V_DEVICE_HEALTH",
+      "V_UA_PERFORMANCE",
+      "V_AB_RESULTS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AI & ML",
+   "items": [
+    {
+     "title": "DAU and revenue forecast",
+     "detail": "SNOWFLAKE.ML.FORECAST, 16 series (region × title) for DAU and revenue with weekend, holiday and live-ops features; 60-day backtest WAPE 3.8–5.9% (4.6% overall).",
+     "objects": [
+      "GAMING_DAU_MODEL",
+      "GAMING_REVENUE_MODEL",
+      "FORECAST_RESULTS",
+      "FORECAST_BACKTEST",
+      "FORECAST_FEATURE_IMPORTANCE"
+     ]
+    },
+    {
+     "title": "LTV prediction and UA budget plan",
+     "detail": "Observed D7/D30 LTV per title × network × country × platform, extrapolated to D180 with the cohort curve; campaigns flagged SCALE UP / MAINTAIN / CUT on predicted ROAS.",
+     "objects": [
+      "LTV_PREDICTIONS",
+      "UA_BUDGET_PLAN"
+     ]
+    },
+    {
+     "title": "Governed semantics + agent",
+     "detail": "Semantic view over KPIs, UA, A/B tests, cohorts, funnels, LTV, devices and the forecast; Cortex Agent with Cortex Analyst + charts.",
+     "objects": [
+      "GAMING_SV",
+      "GAMING_AGENT"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Snowflake App",
+   "items": [
+    {
+     "title": "Next.js on Snowflake App Runtime",
+     "detail": "Command Center, Product Analytics, Metric Tree, User Flows, A/B Tests, UA & LTV, Devices, Forecast Lab, Live Ops, CoWork popup + page. Owner's-rights queries, EN/TR.",
+     "objects": [
+      "DEMO.MOBILE_GAMING.GAMING_DEMO_APP"
+     ]
+    },
+    {
+     "title": "Write-back",
+     "detail": "Launch offers, scale server clusters, ship A/B winners and apply the LTV-driven UA budget plan — one shared action log.",
+     "objects": [
+      "LIVEOPS_ACTIONS"
+     ]
+    }
+   ]
+  }
+ ],
+ "flow": [
+  {
+   "page": "Command Center",
+   "proves": "IAP revenue rolling in live from iOS and Android devices, a device-event ticker, 30-day KPIs (DAU, ARPDAU, payer rate, D1/D7), DAU + revenue with live-ops event markers, server clusters and alerts, markets map.",
+   "feature": "App-driven streaming · Snowflake App Runtime"
+  },
+  {
+   "page": "Product Analytics",
+   "proves": "Event segmentation, an ordered onboarding → purchase funnel with UA-source breakdown, a full-width cohort triangle (16 weekly cohorts × day 1–7, 14, 21, 30, 45, 60, 90), retention curve with cumulative ARPU and DAU/WAU/MAU stickiness — on raw events, no export.",
+   "feature": "Amplitude / Mixpanel-style analytics in SQL on one copy of the data"
+  },
+  {
+   "page": "Metric Tree",
+   "proves": "A Mixpanel-style KPI tree: revenue → DAU / ARPDAU / payer rate → installs, retention, stickiness, ARPPU, ad revenue, tutorial, D7 conversion. Each node has value, sparkline, change vs previous period and YoY; link strength is the measured correlation over 180 days; strategy cards tie A/B winners, the UA plan and live-ops to the inputs they move.",
+   "feature": "Governed metric definitions on one copy of the data"
+  },
+  {
+   "page": "User Flows",
+   "proves": "Mixpanel-style Sankey on raw GAME_EVENTS: every session ordered and anchored on an event (session start, crash, purchase…), followed 3–6 steps forward or backward, split by platform, title, device tier or UA source, with Other events / Drop-off buckets, hide-event, top paths and live insights (path to purchase, biggest exit, what happens after a crash).",
+   "feature": "Windowed SQL over billions-scale event tables — no export to an analytics vendor"
+  },
+  {
+   "page": "A/B Tests",
+   "proves": "Four experiments with per-variant retention, conversion and ARPU, lift, z-score, p-value and a verdict; ship the winner with one click.",
+   "feature": "Statistics in SQL · write-back"
+  },
+  {
+   "page": "UA & LTV",
+   "proves": "Network scorecard (CPI, CTR, ROAS D7/D30, predicted D180 LTV, LTV/CPI), LTV curves, LTV vs CPI by segment, daily spend, and an LTV-driven budget plan that is applied with one click.",
+   "feature": "Ad-network data joined with in-game revenue · ML-driven decisions"
+  },
+  {
+   "page": "Devices",
+   "proves": "Crash rate, FPS and latency per device and OS version over 7 days, plus the live last 30 minutes refreshing with the stream.",
+   "feature": "Near real-time telemetry joined to business data"
+  },
+  {
+   "page": "Forecast Lab",
+   "proves": "ML forecast of DAU and revenue with prediction interval; pull UA spend, CPI, discount, ad frequency, outage and live-event levers to see revenue, DAU, UA cost, contribution and incremental ROAS.",
+   "feature": "SNOWFLAKE.ML.FORECAST · what-if simulation"
+  },
+  {
+   "page": "Live Ops",
+   "proves": "Launch a targeted offer, scale a saturated cluster, and see every action — including A/B rollouts and UA budget shifts — in one log with expected impact.",
+   "feature": "Operational apps on governed data"
+  },
+  {
+   "page": "CoWork",
+   "proves": "Ask anything in English or Turkish from any page; see the SQL and the result table.",
+   "feature": "Cortex Agent over a semantic view"
+  }
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "There is no external pipeline to babysit — and nothing runs when nobody is watching.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds (paused when the tab is hidden).",
+   "The route fires SP_STREAM_GAME_EVENTS (40–120 device events per tick) in the background, throttled to one batch every 4 s however many tabs are open.",
+   "Each batch picks real recent players, so device model, OS, country, FPS and latency are consistent with history; purchases carry real price points.",
+   "One snapshot per server cluster follows the regional evening peak, with rare surges; rules raise alerts for saturation ≥ 90%, crash-rate spikes, payment errors and high latency.",
+   "Live tables are trimmed automatically: 24 h of device events, 30 min of server snapshots."
+  ]
+ },
+ "objects": [
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.PLAYERS",
+   "purpose": "1.36M players: install date, device, UA source, campaign, A/B variant"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.PLAYER_ACTIVITY",
+   "purpose": "20M player-day rows: sessions, playtime, IAP and ad revenue"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.GAME_EVENTS",
+   "purpose": "6M raw device events with JSON properties (last 7 days)"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.DAILY_KPIS",
+   "purpose": "Daily KPIs by title × country × platform × network"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.UA_DAILY",
+   "purpose": "Daily UA spend, impressions, clicks and installs per campaign"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MOBILE_GAMING.V_FUNNEL",
+   "purpose": "Ordered onboarding → first purchase funnel"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MOBILE_GAMING.V_RETENTION_COHORTS",
+   "purpose": "Weekly install cohorts with D1/D7/D30"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MOBILE_GAMING.V_AB_RESULTS",
+   "purpose": "A/B results with lift, z-score, p-value, verdict"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MOBILE_GAMING.V_UA_PERFORMANCE",
+   "purpose": "Campaign CPI, CTR, ROAS D7/D30, retention"
+  },
+  {
+   "type": "View",
+   "name": "DEMO.MOBILE_GAMING.V_DEVICE_HEALTH",
+   "purpose": "Crash rate, FPS, latency by device / OS"
+  },
+  {
+   "type": "Procedure",
+   "name": "DEMO.MOBILE_GAMING.SP_STREAM_GAME_EVENTS",
+   "purpose": "Live device events + server health generator"
+  },
+  {
+   "type": "ML model",
+   "name": "DEMO.MOBILE_GAMING.GAMING_DAU_MODEL / GAMING_REVENUE_MODEL",
+   "purpose": "Multi-series DAU and revenue forecasts"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.FORECAST_RESULTS",
+   "purpose": "90-day DAU and revenue forecast with intervals"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.LTV_PREDICTIONS",
+   "purpose": "Observed D7/D30 and predicted D180 LTV, ROAS, margin"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.UA_BUDGET_PLAN",
+   "purpose": "SCALE UP / MAINTAIN / CUT per campaign"
+  },
+  {
+   "type": "Table",
+   "name": "DEMO.MOBILE_GAMING.LIVEOPS_ACTIONS",
+   "purpose": "Write-back log of every app action"
+  },
+  {
+   "type": "Semantic view",
+   "name": "DEMO.MOBILE_GAMING.GAMING_SV",
+   "purpose": "Governed metrics for the agent"
+  },
+  {
+   "type": "Cortex Agent",
+   "name": "DEMO.MOBILE_GAMING.GAMING_AGENT",
+   "purpose": "CoWork in the app"
+  },
+  {
+   "type": "App",
+   "name": "DEMO.MOBILE_GAMING.GAMING_DEMO_APP",
+   "purpose": "Snow Studios Live Ops"
+  },
+  {
+   "type": "Notebook",
+   "name": "gaming/Machine Learning/gaming_forecasting.ipynb",
+   "purpose": "EDA → forecast → backtest → LTV → UA budget plan"
+  },
+  {
+   "type": "SQL",
+   "name": "gaming/sql/01–07",
+   "purpose": "Rebuild everything from scratch"
+  }
+ ],
+ "script": {
+  "duration": "About 12 minutes. Open the app 5 minutes early so the stream has a few minutes of history.",
+  "prep": [
+   "Open the app, check LIVE is on (violet pill) and the revenue counter is moving.",
+   "Pick the language for the audience with the EN | TR switch.",
+   "Warm up CoWork with one question (the first answer takes ~20–40 s).",
+   "Have the notebook gaming/Machine Learning/gaming_forecasting.ipynb open in a second tab.",
+   "Optional: open DEMO.MOBILE_GAMING in Snowsight to show GAME_EVENTS and the views during Q&A."
+  ],
+  "steps": [
+   {
+    "time": "0:00",
+    "title": "Hook",
+    "click": "Command Center — point at the revenue counter and the device event stream.",
+    "say": "This is live: every 5 seconds purchases, level completions, ad views and crashes arrive from iOS and Android devices — straight into Snowflake.",
+    "proof": "Near real-time device data without a separate streaming stack"
+   },
+   {
+    "time": "1:00",
+    "title": "Health at a glance",
+    "click": "KPI strip → DAU and revenue chart (dashed live-ops markers) → server clusters and live alerts.",
+    "say": "History and live in one place: DAU, ARPDAU, payer rate and retention, every live-ops event on the timeline, and server saturation as it happens.",
+    "proof": "One copy of the data for history and live"
+   },
+   {
+    "time": "2:00",
+    "title": "Product analytics",
+    "click": "Product Analytics → Event segmentation (pick Purchase) → funnel → retention cohorts.",
+    "say": "What you do in Amplitude or Mixpanel, done directly on raw events in Snowflake: segmentation, an ordered funnel by UA source and a D1/D7/D30 cohort triangle — no export, no sampling.",
+    "proof": "Product analytics on governed raw data"
+   },
+   {
+    "time": "3:00",
+    "title": "Metric tree",
+    "click": "Metric Tree → click Payer Rate → D7 Purchase Conversion → Ask CoWork about this metric.",
+    "say": "Here is how every input rolls up to revenue — and which links are actually strong in our data. Conversion drives payer rate, and the Starter Pack test is the lever we can pull.",
+    "proof": "KPI tree computed live from Snowflake, explained by AI"
+   },
+   {
+    "time": "3:30",
+    "title": "User flows",
+    "click": "User Flows → Start = App crash → read the 'After a crash' insight → switch Breakdown to Device tier.",
+    "say": "What do players do right after a crash? Here it is, session by session, from raw device events — how many quit, how many keep playing, and how that differs by device tier.",
+    "proof": "Path analysis in SQL on raw events"
+   },
+   {
+    "time": "4:15",
+    "title": "Experiment",
+    "click": "A/B Tests → Starter Pack Price → Statistical readout → Ship winner to 100%.",
+    "say": "The z-test runs in SQL on the player table: the $1.99 starter pack lifts D7 payer conversion by 39% (p < 0.001). One click queues the rollout.",
+    "proof": "Statistics in SQL · write-back"
+   },
+   {
+    "time": "5:00",
+    "title": "UA and LTV",
+    "click": "UA & LTV → network scorecard (LTV / CPI) → LTV vs CPI scatter.",
+    "say": "Ad-network spend joined with in-game revenue per cohort: CPI, ROAS and a predicted 180-day LTV for every network, country and platform.",
+    "proof": "Marketing and game data joined without data movement"
+   },
+   {
+    "time": "6:00",
+    "title": "Act on LTV",
+    "click": "Scroll to LTV-driven budget plan → Apply budget changes.",
+    "say": "Scale the campaigns that will pay back, cut the ones that won't — written back to Snowflake for the UA team.",
+    "proof": "From ML insight to action"
+   },
+   {
+    "time": "7:00",
+    "title": "Device quality",
+    "click": "Devices → device health table → crash rate by OS → live FPS.",
+    "say": "Low-tier phones — Android and the iPhone SE — crash in about 8% of sessions versus under 2% on flagships, and we see it live within seconds, next to the revenue it costs.",
+    "proof": "Telemetry joined to business metrics"
+   },
+   {
+    "time": "8:00",
+    "title": "Forecast and what-if",
+    "click": "Forecast Lab → point at the band and WAPE → Holiday season push preset → iOS privacy CPI shock.",
+    "say": "Snowflake ML forecasts DAU and revenue per region and title. Push UA 60% with an event — then CPIs jump 35% and the incremental ROAS tells us whether it still pays.",
+    "proof": "SNOWFLAKE.ML.FORECAST · simulation"
+   },
+   {
+    "time": "9:30",
+    "title": "Live Ops",
+    "click": "Live Ops → launch a 30% Starter Pack offer for Non-payers D7+ → Scale out a hot cluster → action log.",
+    "say": "Every action — offers, scale-outs, A/B rollouts and budget shifts — lands in one log with its expected impact.",
+    "proof": "Operational app on governed data"
+   },
+   {
+    "time": "10:15",
+    "title": "CoWork",
+    "click": "Ask CoWork (bottom right) → a suggested question → Show SQL. Switch to TR and ask in Turkish.",
+    "say": "Anyone can ask in plain language — in English or Turkish — and see the governed SQL behind the answer.",
+    "proof": "Trusted AI on a semantic view"
+   },
+   {
+    "time": "11:30",
+    "title": "Close",
+    "click": "Back to Command Center.",
+    "say": "Device data, product analytics, experiments, UA, LTV and AI — on one platform, no data movement, governed end to end.",
+    "proof": "Platform message"
+   }
+  ],
+  "questions": [
+   {
+    "en": "Which UA network has the best predicted ROAS D180 vs CPI?",
+    "tr": "Hangi UA ağı CPI’ye göre en iyi tahmini D180 ROAS’a sahip?"
+   },
+   {
+    "en": "Which A/B tests have a significant winner and what was the lift?",
+    "tr": "Hangi A/B testlerinin anlamlı bir kazananı var ve artış ne kadar?"
+   },
+   {
+    "en": "Show D1, D7 and D30 retention by title for the last 8 cohort weeks",
+    "tr": "Son 8 kohort haftası için oyun bazında D1, D7 ve D30 elde tutmayı göster"
+   },
+   {
+    "en": "What was ARPDAU by title and platform in the last 30 days?",
+    "tr": "Son 30 günde oyun ve platform bazında ARPDAU ne oldu?"
+   },
+   {
+    "en": "Which devices have the highest crash rate?",
+    "tr": "Hangi cihazların çökme oranı en yüksek?"
+   },
+   {
+    "en": "Which campaigns does the UA budget plan recommend to cut, and how much spend is that per day?",
+    "tr": "UA bütçe planı hangi kampanyaların kesilmesini öneriyor ve bu günlük ne kadar harcama?",
+    "note": "Read-only: the agent explains the plan; applying it is the Apply button on UA & LTV."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Is this real streaming?",
+    "a": "The demo generates device events with a stored procedure on demand. In production the same tables are fed by Snowpipe Streaming, Kafka or Openflow directly from the game SDK or backend — the analytics, app and agent do not change."
+   },
+   {
+    "q": "Do we still need Amplitude or Mixpanel?",
+    "a": "Many studios keep them for self-serve UI while using Snowflake as the source of truth; others run funnels and cohorts directly on Snowflake (or with warehouse-native tools on top). Either way the raw events, UA spend and revenue live in one governed copy."
+   },
+   {
+    "q": "How accurate is the forecast and the LTV?",
+    "a": "On a 60-day hold-out the DAU forecast WAPE is 3.8–5.9% per series (4.6% overall). LTV D180 is extrapolated from observed D7/D30 cohort revenue with the title's cohort curve; the notebook shows each step."
+   },
+   {
+    "q": "Can the agent see data it shouldn’t?",
+    "a": "No. It queries through the semantic view with Snowflake RBAC; row access and masking policies (e.g. on player IDs) apply. The app can also run queries with caller’s rights."
+   },
+   {
+    "q": "Where does the app run?",
+    "a": "On Snowflake App Runtime, inside the account — no external hosting, no data leaves Snowflake."
+   },
+   {
+    "q": "What does it cost to run?",
+    "a": "Warehouse time only while the app is open (the stream pauses when nobody watches), plus agent and forecast credits when used."
+   }
+  ],
+  "close": "Snow Studios just went from live device signals to product analytics, experiments, UA and LTV decisions, simulation and conversation — on one governed platform, with no data movement. Which of these would you want on your own game data first?"
+ },
+ "footer": "Snow Studios is fictional; all data is synthetic. Rebuild from gaming/sql/01–07 and the forecasting notebook."
+}

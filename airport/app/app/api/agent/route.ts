@@ -1,51 +1,17 @@
 /**
- * POST /api/agent — proxy to the Cortex Agent REST API:
- *   POST /api/v2/databases/DEMO/schemas/AIRPORT/agents/AIRPORT_OPS_AGENT:run
- *
- * In the deployed service (SPCS) the request is authenticated with the service's OAuth session
- * token from /snowflake/session/token as `Authorization: Bearer <token>` against SNOWFLAKE_HOST.
- * Where no session token is mounted (local dev), it falls back to the SAR SDK's authenticated fetch.
+ * POST /api/agent — calls the Cortex Agent DEMO.AIRPORT.AIRPORT_OPS_AGENT through
+ * SNOWFLAKE.CORTEX.DATA_AGENT_RUN on the app's SAR SDK connection (no session token handling).
  * Body: { messages: [{ role: "user" | "assistant", content: [{ type: "text", text }] }], lang?: "en" | "tr" }
  * With lang "tr" the last user turn gets a hidden instruction to answer in Turkish.
  */
-import { readFile } from 'node:fs/promises';
 import { snowflake } from '@/lib/snowflake';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
-const PATH = '/api/v2/databases/DEMO/schemas/AIRPORT/agents/AIRPORT_OPS_AGENT:run';
-const TOKEN_FILE = '/snowflake/session/token';
+const AGENT = 'DEMO.AIRPORT.AIRPORT_OPS_AGENT';
 
 type Content = { type: string; text?: string; tool_use?: { name?: string; input?: unknown }; tool_result?: { name?: string; content?: unknown } };
-
-async function callAgent(payload: string): Promise<Response> {
-  let token: string | null = null;
-  try {
-    token = (await readFile(TOKEN_FILE, 'utf8')).trim();
-  } catch {
-    token = null;
-  }
-  const host = process.env.SNOWFLAKE_HOST;
-  if (token && host) {
-    return fetch(`https://${host}${PATH}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: payload,
-      signal: AbortSignal.timeout(280_000),
-    });
-  }
-  return snowflake.fetch(PATH, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: payload,
-    timeoutMs: 280_000,
-  }) as unknown as Promise<Response>;
-}
 
 export async function POST(req: Request) {
   type Msg = { role: string; content: { type: string; text?: string }[] };
@@ -69,14 +35,13 @@ export async function POST(req: Request) {
         last.content = [...last.content, { type: 'text', text: '(Lütfen yanıtı Türkçe ver. Please answer in Turkish; keep flight numbers, gate ids and bag tags unchanged.)' }];
       }
     }
-    const res = await callAgent(JSON.stringify({ messages, stream: false }));
-    const text = await res.text();
-    if (!res.ok) {
-      console.error(new Date().toISOString(), '[agent] HTTP', res.status, text.slice(0, 2000));
-      return Response.json({ error: `The agent returned HTTP ${res.status}.` }, { status: 502 });
-    }
-    const body = JSON.parse(text) as { content?: Content[] };
-    const content = body.content ?? [];
+    const res = await snowflake.query<Record<string, unknown>>(
+      `SELECT SNOWFLAKE.CORTEX.DATA_AGENT_RUN('${AGENT}', ?) AS RESP`,
+      { binds: [JSON.stringify({ messages })] } as never,
+    );
+    const raw = res.rows[0]?.RESP;
+    const body = (typeof raw === 'string' ? JSON.parse(raw) : raw) as { content?: Content[] } | undefined;
+    const content = body?.content ?? [];
     const answer = content
       .filter((c) => c.type === 'text' && c.text)
       .map((c) => c.text)

@@ -1,0 +1,107 @@
+{
+ "title": "Snow Health · Care Control Tower demo guide",
+ "eyebrow": "Healthcare · hospital network operations",
+ "subtitle": "One governed copy of hospital data in Snowflake powers a live control tower: patient flow streaming in, a bed board, ML admissions forecasting with what-if simulation, a hospital digital twin, write-back actions and CoWork, a Cortex Agent that answers in English and Turkish. Synthetic data only, no PHI.",
+ "accent": {"light": "#0b7fb3", "dark": "#29b5e8"},
+ "sources": ["healthcare/sql/01_schema_and_dimensions.sql", "healthcare/sql/02_daily_activity.sql", "healthcare/sql/03_capacity_supplies_twin.sql", "healthcare/sql/04_analytic_views.sql", "healthcare/sql/05_streaming_procedure.sql", "healthcare/sql/06_forecasting_and_capacity_plan.sql", "healthcare/sql/07_semantic_view_and_agent.sql", "healthcare/Machine Learning/healthcare_forecasting.ipynb"],
+ "facts": [
+  {"k": "App", "v": "Open Snow Health", "href": "https://snow-health-apps.sfseeurope-demo-maydogdu-uswest.us-west-2.aws.snowflake.app"},
+  {"k": "Schema", "v": "DEMO.HEALTHCARE"},
+  {"k": "App service", "v": "DEMO.HEALTHCARE.SNOW_HEALTH_DEMO_APP (serverless)"},
+  {"k": "Agent", "v": "HC_AGENT (CoWork) over HC_SV"},
+  {"k": "Data", "v": "8 hospitals · 12 departments · 102K daily rows (2024-01-01 → yesterday) · 1.09M admissions"},
+  {"k": "Warehouse", "v": "ADAPTIVE_WH"}
+ ],
+ "layers": [
+  {"name": "Sources", "items": [
+   {"title": "Hospital master data", "detail": "8 Snow Health hospitals in 5 Turkish regions, 12 departments with length of stay, revenue per case and flu sensitivity, bed and nurse capacity per department, 16 critical supplies.", "objects": ["HOSPITALS", "DEPARTMENTS", "HOSPITAL_DEPARTMENTS", "SUPPLIES"]},
+   {"title": "Activity history", "detail": "Daily admissions, discharges, occupied beds, ED waits and revenue per hospital × department, driven by the flu season, weekday, Turkish holidays, heat and elective campaigns.", "objects": ["DAILY_ACTIVITY", "CALENDAR", "CAMPAIGNS", "ED_HOURLY", "SUPPLY_HISTORY"]}
+  ]},
+  {"name": "Live", "items": [
+   {"title": "Patient-flow stream", "detail": "SP_STREAM_HC_EVENTS writes ED arrivals, admissions, discharges and transfers every 5 s, moves beds, consumes supplies and snapshots every hospital zone with alert rules.", "objects": ["SP_STREAM_HC_EVENTS", "LIVE_PATIENT_EVENTS", "LIVE_ZONE_SENSORS"]},
+   {"title": "Current state", "detail": "Bed board, staffing and supply position that the stream and the app's write-back actions update.", "objects": ["BED_STATE", "SUPPLY_INVENTORY", "V_BED_STATUS", "V_SUPPLY_STATUS", "HC_ACTIONS"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "Admissions forecast", "detail": "Multi-series SNOWFLAKE.ML.FORECAST on 40 series (hospital × service line) with flu index, holidays, weekend, temperature and campaign features; 60-day backtest; 90-day forecast.", "objects": ["HC_ADMISSIONS_MODEL", "FORECAST_RESULTS", "FORECAST_BACKTEST", "FORECAST_FEATURE_IMPORTANCE"]},
+   {"title": "Capacity plan + CoWork", "detail": "The forecast becomes a 14-day plan (overflow beds, extra nurses, priority). A semantic view governs the metrics for the Cortex Agent.", "objects": ["CAPACITY_PLAN", "HC_SV", "HC_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Care Control Tower", "detail": "Next.js app on Snowflake App Runtime (serverless): Command Center, Patient Flow, Operations, Forecast Lab, Digital Twin and CoWork, EN | TR, same palette as the Snow Shop demo.", "objects": ["SNOW_HEALTH_DEMO_APP"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Command Center", "proves": "Live situational awareness: patients in a bed right now, the patient-flow ticker, 30-day KPIs, flu-season trend, live alerts and a hospital map.", "feature": "Live SQL stream + owner's-rights app queries"},
+  {"page": "Digital Twin", "proves": "A hospital floor mirrored from sensor data: ward occupancy, ED queue, pharmacy supply fill, nurse gaps, pulsing alerts and a 30-minute replay.", "feature": "Snowflake App on governed live tables"},
+  {"page": "Operations", "proves": "From insight to action: the forecast-driven queue writes overflow beds, nurse call-ins and supply orders back to Snowflake, and every screen sees the change.", "feature": "Write-back to Snowflake tables"},
+  {"page": "Forecast Lab", "proves": "What-if planning on top of an ML forecast: a severe flu winter, staff shortage or faster discharge, and when beds run out.", "feature": "SNOWFLAKE.ML.FORECAST + in-browser simulation"},
+  {"page": "Patient Flow", "proves": "Self-service analytics: year-over-year admissions, flu vs respiratory demand, ED heat map by hour, campaign lift and a hospital leaderboard.", "feature": "Governed views, no extracts"},
+  {"page": "CoWork", "proves": "Ask in plain English or Turkish and get the answer, the SQL and a recommended action.", "feature": "Cortex Agent + semantic view"}
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "Nothing streams when nobody is watching. The open app drives the stream, so cost stays bounded.",
+  "bullets": [
+   "While the app is open and LIVE is on, the browser calls POST /api/live every 5 s; the server throttles to one batch per 4 s across all tabs.",
+   "Each batch calls DEMO.HEALTHCARE.SP_STREAM_HC_EVENTS(15–40) fire-and-forget: patient events into LIVE_PATIENT_EVENTS, a bed MERGE on BED_STATE, supply consumption and one LIVE_ZONE_SENSORS row per hospital zone.",
+   "Alerts are rule-based in the INSERT: ICU ≥ 90%, ED wait > 4 h, pharmacy fill < 35%, ward ≥ 97%.",
+   "Live tables are trimmed (24 h of events, 30 min of sensors). LIVE off or a hidden tab means zero warehouse work."
+  ]
+ },
+ "objects": [
+  {"type": "Table", "name": "DEMO.HEALTHCARE.DAILY_ACTIVITY", "purpose": "Daily fact: admissions, discharges, beds, ED wait, revenue"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.BED_STATE", "purpose": "Current beds, overflow beds and nurses per department"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.SUPPLY_INVENTORY", "purpose": "Current medical supply position per hospital"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.HOSPITAL_ZONES", "purpose": "Digital-twin floor layout (14 zones per hospital)"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.LIVE_PATIENT_EVENTS", "purpose": "Live patient-flow events (last 24 h)"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.LIVE_ZONE_SENSORS", "purpose": "Live zone snapshots with alerts (last 30 min)"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.HC_ACTIONS", "purpose": "Write-back log: overflow beds, nurse call-ins, supply orders"},
+  {"type": "Procedure", "name": "DEMO.HEALTHCARE.SP_STREAM_HC_EVENTS", "purpose": "Generates one live batch (called by the app)"},
+  {"type": "View", "name": "DEMO.HEALTHCARE.V_BED_STATUS", "purpose": "Occupancy, nurse gap and capacity status"},
+  {"type": "View", "name": "DEMO.HEALTHCARE.V_SUPPLY_STATUS", "purpose": "Days of supply, status, suggested order"},
+  {"type": "ML model", "name": "DEMO.HEALTHCARE.HC_ADMISSIONS_MODEL", "purpose": "Multi-series admissions forecast"},
+  {"type": "Table", "name": "DEMO.HEALTHCARE.CAPACITY_PLAN", "purpose": "14-day forecast-driven capacity plan"},
+  {"type": "Semantic view", "name": "DEMO.HEALTHCARE.HC_SV", "purpose": "Governed metrics for CoWork"},
+  {"type": "Agent", "name": "DEMO.HEALTHCARE.HC_AGENT", "purpose": "CoWork: Cortex Agent with text-to-SQL and charts"},
+  {"type": "App", "name": "DEMO.HEALTHCARE.SNOW_HEALTH_DEMO_APP", "purpose": "Care Control Tower (serverless Snowflake App)"}
+ ],
+ "script": {
+  "duration": "About 12 minutes. Start on the Command Center with LIVE on, in dark mode on a big screen.",
+  "prep": [
+   "Open the app 2–3 minutes early so the live stream has a few minutes of history.",
+   "Check that HC_ACTIONS is empty so the action queue looks fresh: DELETE FROM DEMO.HEALTHCARE.HC_ACTIONS (then reset BED_STATE.OVERFLOW_BEDS_OPEN to 0).",
+   "Pick a hot hospital for the twin: the Command Center list shows the highest occupancy (Bursa or Trabzon are usually under pressure).",
+   "Keep the notebook healthcare/Machine Learning/healthcare_forecasting.ipynb open in a second tab to show the ML is plain SQL.",
+   "Decide the language: switch EN | TR in the header; CoWork answers in the selected language."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook", "click": "Command Center: point at the live counter", "say": "This is every patient in a bed across eight hospitals right now. Snowflake updates it every five seconds, and only while this screen is open.", "proof": "Counter and ticker move; ESI 1–2 arrivals flagged"},
+   {"time": "1:00", "title": "Context", "click": "Scroll to KPIs and the 120-day chart", "say": "Admissions are up against the prior 30 days. The shaded flu index shows why: winter is arriving and occupancy is climbing toward the 90% line.", "proof": "KPI deltas; flu area; 90% reference line"},
+   {"time": "2:00", "title": "Alerts", "click": "Live alerts panel", "say": "Rules run inside the stream. When an ICU passes 90% or a ward fills up, it shows here. Each alert links straight to that hospital.", "proof": "ICU near capacity / Ward full alerts"},
+   {"time": "3:00", "title": "Digital twin", "click": "Click a red hospital on the map", "say": "This is the hospital floor mirrored from sensor data. Colour is occupancy, dots are patients, and the outlines pulse where there's a problem.", "proof": "Pulsing ICU or ward; −n RN nurse gap labels"},
+   {"time": "4:00", "title": "Drill in", "click": "Click the ICU zone, then drag the replay slider", "say": "Here's the projected 14-day occupancy from the ML forecast, and the last 30 minutes replayed. Nobody had to export anything.", "proof": "Zone detail with Projected 14d and priority"},
+   {"time": "5:00", "title": "Act", "click": "Operations → Beds & staff → select URGENT rows → Open overflow beds", "say": "The forecast built this queue. Approving it writes back to Snowflake. The bed board, the twin and CoWork all see the new beds.", "proof": "Success message; HC_ACTIONS log; +n on the bed board"},
+   {"time": "6:30", "title": "Supplies", "click": "Queue → Supplies → Approve supply orders", "say": "Same pattern for oxygen, antivirals and PPE. The quantities are recalculated on the server, and duplicates within seven days are blocked.", "proof": "Order cost shown; rows tick to done"},
+   {"time": "7:30", "title": "What-if", "click": "Forecast Lab → Severe flu winter, then Winter plan", "say": "This is Snowflake ML forecasting with about 10% backtest error. A severe flu winter breaches 95% within days. The winter plan, with faster discharge and 40 overflow beds, avoids it.", "proof": "First-breach date moves; diverted patients drop"},
+   {"time": "9:30", "title": "CoWork EN", "click": "Ask CoWork: Which departments are above 90% occupancy right now?", "say": "Anyone can ask in plain language. The agent writes SQL against the governed semantic view and recommends an action.", "proof": "Answer + Show SQL against HC_SV"},
+   {"time": "11:00", "title": "CoWork TR", "click": "Switch to TR and ask the Turkish overflow-beds question", "say": "Same governed data in Turkish, using the actions we just approved.", "proof": "Turkish answer with ₺ and %"}
+  ],
+  "questions": [
+   {"en": "Which departments are above 90% occupancy right now?", "tr": "Şu anda hangi bölümler %90 doluluğun üzerinde?"},
+   {"en": "Which hospitals need overflow beds in the next two weeks?", "tr": "Önümüzdeki iki haftada hangi hastanelerin ek yatağa ihtiyacı var?"},
+   {"en": "Forecast Medical admissions in Istanbul Avrupa for the next 30 days", "tr": "Istanbul Avrupa için önümüzdeki 30 günün Dahili yatış tahminini göster"},
+   {"en": "Which critical supplies are out of stock and what would an order cost?", "tr": "Hangi kritik malzemeler stokta yok ve siparişin maliyeti ne olur?", "note": "Pairs with the Supplies queue: approve orders, then ask again"},
+   {"en": "How did flu season affect Pulmonology and Pediatrics admissions this year vs last year?", "tr": "Grip sezonu bu yıl Göğüs Hastalıkları ve Pediatri yatışlarını geçen yıla göre nasıl etkiledi?"},
+   {"en": "Where is the nurse shortage largest right now?", "tr": "Şu anda hemşire açığı en büyük nerede?", "note": "Ask after Call in nurses to show the write-back reflected"}
+  ],
+  "faq": [
+   {"q": "Is this real-time?", "a": "The stream is real: a stored procedure writes new rows every 5 s while the app is open, and every page queries them live. The patients are synthetic. In production the same tables would be fed by HL7/FHIR feeds, ADT events or IoT via Snowpipe Streaming or Openflow."},
+   {"q": "Is there patient data?", "a": "No. Everything is synthetic and aggregated at hospital × department level. With real data you would add masking and row-access policies, and the app and agent would inherit them."},
+   {"q": "How accurate is the forecast?", "a": "Backtest WAPE on the last 60 days is about 6% for Medical and 10–15% for the smaller lines, about 10.8% across the network. The flu index and weekends are the strongest drivers. Retraining is one SQL statement in the notebook."},
+   {"q": "Where does the app run and who can see it?", "a": "Inside Snowflake as a serverless Snowflake App (DEMO.HEALTHCARE.SNOW_HEALTH_DEMO_APP). Access is granted with Snowflake roles, and data never leaves the account."},
+   {"q": "How does CoWork stay correct?", "a": "It only queries the semantic view HC_SV, which defines the metrics, synonyms and joins. Every answer shows its SQL."},
+   {"q": "What does it cost?", "a": "The stream runs only while someone watches: a few small queries every 5 s on ADAPTIVE_WH. The forecast trains in a few minutes. The app is serverless, and the agent is billed per request."}
+  ],
+  "close": "One governed copy of hospital data serves the live control tower, the ML forecast, the write-back actions and the AI agent. There are no extracts and no separate stack, and the whole thing was built and deployed as a Snowflake App in hours."
+ },
+ "footer": "Snow Health is fictional and all data is synthetic (no PHI). Built on DEMO.HEALTHCARE in account GQA54040."
+}

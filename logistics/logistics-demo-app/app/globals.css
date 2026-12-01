@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* dark: utilities follow the .dark class set by components/theme-provider.tsx */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Snow Logistics Control Tower — "European network operations room":
+ * deep navy surfaces, teal accent for flow, slate neutrals, amber for watch, red for risk.
+ * Light mode is a clean slate-white with a navy panel and deep teal accent.
+ */
+@layer base {
+  :root {
+    --brand-primary: #0f766e;
+    --brand-primary-foreground: #ffffff;
+
+    --background: #f4f6f9;
+    --foreground: #0b1f3a;
+    --card: #ffffff;
+    --card-foreground: #0b1f3a;
+    --popover: #ffffff;
+    --popover-foreground: #0b1f3a;
+    --primary: var(--brand-primary);
+    --primary-foreground: var(--brand-primary-foreground);
+    --secondary: #e8edf3;
+    --secondary-foreground: #0b1f3a;
+    --muted: #e8edf3;
+    --muted-foreground: #5b6b80;
+    --accent: #e8edf3;
+    --accent-foreground: #0b1f3a;
+    --destructive: #c2410c;
+    --destructive-foreground: #ffffff;
+    --border: #d9e0e8;
+    --input: #d9e0e8;
+    --ring: var(--brand-primary);
+    --radius: 0.75rem;
+
+    --success: #15803d;
+    --warning: #b45309;
+    --risk: #dc2626;
+    --flow: #0f766e;
+    --panel: #0b1f3a;
+    --panel-foreground: #f1f5f9;
+    --signal: #2dd4bf;
+
+    --chart-1: #0f766e;
+    --chart-2: #1e40af;
+    --chart-3: #dc2626;
+    --chart-4: #d97706;
+    --chart-5: #64748b;
+    --chart-grid: #e2e8f0;
+    --chart-axis: #64748b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-risk: var(--risk);
+  --color-flow: var(--flow);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-signal: var(--signal);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  .dark {
+    --brand-primary: #2dd4bf;
+    --brand-primary-foreground: #04201d;
+    --background: #071322;
+    --foreground: #e8eef6;
+    --card: #0c1c31;
+    --card-foreground: #e8eef6;
+    --popover: #10233d;
+    --popover-foreground: #e8eef6;
+    --secondary: #12263f;
+    --secondary-foreground: #e8eef6;
+    --muted: #12263f;
+    --muted-foreground: #8b9bb2;
+    --accent: #152b47;
+    --accent-foreground: #e8eef6;
+    --border: #1b3150;
+    --input: #22395a;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --risk: #f87171;
+    --flow: #2dd4bf;
+    --panel: #081a2f;
+    --panel-foreground: #e8eef6;
+    --chart-1: #2dd4bf;
+    --chart-2: #60a5fa;
+    --chart-3: #f87171;
+    --chart-4: #fbbf24;
+    --chart-5: #94a3b8;
+    --chart-grid: #15294a;
+    --chart-axis: #7f90a8;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .bg-dotgrid {
+    background-image: radial-gradient(color-mix(in oklab, var(--panel-foreground) 14%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .pulse-dot { animation: pulse-dot 1.6s ease-out infinite; }
+  .flash-in { animation: flash-in 0.9s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .rise, .pulse-dot, .flash-in { animation: none; }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--signal) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@keyframes flash-in {
+  from { background: color-mix(in oklab, var(--signal) 22%, transparent); }
+  to { background: transparent; }
+}
+
+/* Leaflet map polish + vector basemap city labels (minor cities hidden when zoomed out). */
+.city-label { position: absolute; transform: translate(-3px, -50%); white-space: nowrap; font-size: 10px; font-weight: 600; letter-spacing: .01em;
+  text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo); opacity: .85; }
+.city-label i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; margin-right: 4px; vertical-align: middle; opacity: .7; }
+.zoom-out .city-minor { display: none; }
+.leaflet-container { background: var(--secondary); font-family: var(--font-sans); border-radius: 0.75rem; }
+.leaflet-control-attribution { font-size: 10px; }
+.truck-dot { transition: transform 4.5s linear; }
+.hub-label { background: transparent; border: 0; box-shadow: none; color: var(--panel); font-weight: 700; font-size: 11px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.dark .hub-label { color: #e8eef6; text-shadow: 0 0 3px #071322, 0 0 3px #071322; }
+.hub-label::before { display: none; }

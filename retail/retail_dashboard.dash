@@ -1,0 +1,1235 @@
+{
+  "version": 2,
+  "title": "Snow Mart Retail \u2014 Performance Dashboard",
+  "datasources": {
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(sale_date)::DATE AS M FROM DEMO.RETAIL.RETAIL_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', sale_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND sale_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', sale_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND sale_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-units": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(sale_date)::DATE AS M FROM DEMO.RETAIL.RETAIL_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', sale_date)::DATE AS BUCKET,\n        AGG(total_units) AS VAL\n    FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND sale_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', sale_date)\n),\ncur AS (\n    SELECT AGG(total_units) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_units) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND sale_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-gm-pct": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(sale_date)::DATE AS M FROM DEMO.RETAIL.RETAIL_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', sale_date)::DATE AS BUCKET,\n        AGG(gross_margin_pct) AS VAL\n    FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND sale_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', sale_date)\n),\ncur AS (\n    SELECT AGG(gross_margin_pct) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(gross_margin_pct) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND sale_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-asp": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(sale_date)::DATE AS M FROM DEMO.RETAIL.RETAIL_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', sale_date)::DATE AS BUCKET,\n        AGG(avg_selling_price) AS VAL\n    FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND sale_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', sale_date)\n),\ncur AS (\n    SELECT AGG(avg_selling_price) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(avg_selling_price) AS V FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND sale_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-revenue-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    sale_week::DATE AS WEEK,\n    region AS REGION,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date >= DATEADD(week, -52, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\n    AND sale_week < DATE_TRUNC('week', (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    sale_week,\n    region\nORDER BY\n    WEEK"
+    },
+    "ds-revenue-by-category": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    category AS CATEGORY,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date > DATEADD(day, -90, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    category"
+    },
+    "ds-margin-by-category": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "GM_PCT",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    category AS CATEGORY,\n    AGG(gross_margin_pct) AS GM_PCT\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date > DATEADD(day, -90, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    category"
+    },
+    "ds-promo-vs-regular": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "SALE_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    sale_month::DATE AS MONTH,\n    IFF(on_promo, 'Promo', 'Regular') AS SALE_TYPE,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date >= DATEADD(month, -12, DATE_TRUNC('month', (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV)))\nGROUP BY\n    sale_month,\n    on_promo\nORDER BY\n    MONTH"
+    },
+    "ds-weekday-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "WEEKDAY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    region AS REGION,\n    DAYNAME(sale_date) AS WEEKDAY,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date > DATEADD(week, -12, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    region,\n    DAYNAME(sale_date)"
+    },
+    "ds-stock-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "STOCK_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "INVENTORY_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    stock_status AS STOCK_STATUS,\n    AGG(total_inventory_value) AS INVENTORY_VALUE\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    stock_status IS NOT NULL\nGROUP BY\n    stock_status"
+    },
+    "ds-revenue-at-risk": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "AT_RISK",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    category AS CATEGORY,\n    AGG(total_revenue_at_risk) AS AT_RISK\nFROM DEMO.RETAIL.RETAIL_SV\nGROUP BY\n    category"
+    },
+    "ds-format-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "STORE_FORMAT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UNITS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    sale_week::DATE AS WEEK,\n    store_format AS STORE_FORMAT,\n    AGG(total_units) AS UNITS\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date >= DATEADD(week, -26, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\n    AND sale_week < DATE_TRUNC('week', (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    sale_week,\n    store_format\nORDER BY\n    WEEK"
+    },
+    "ds-top-stores": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "STORE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORMAT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UNITS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "GM_PCT",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    store_name AS STORE,\n    region AS REGION,\n    store_format AS FORMAT,\n    AGG(total_revenue) AS REVENUE,\n    AGG(total_units) AS UNITS,\n    AGG(gross_margin_pct) AS GM_PCT\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    sale_date > DATEADD(day, -28, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\nGROUP BY\n    store_name,\n    region,\n    store_format\nORDER BY\n    REVENUE DESC"
+    },
+    "ds-units-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        sale_date::DATE AS DAY,\n        AGG(total_units) AS VALUE\n    FROM DEMO.RETAIL.RETAIL_SV\n    WHERE\n        sale_date > DATEADD(day, -120, (SELECT MAX(sale_date) FROM DEMO.RETAIL.RETAIL_SV))\n    GROUP BY\n        sale_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_units) AS VALUE,\n        SUM(lower_bound) AS LOWER,\n        SUM(upper_bound) AS UPPER\n    FROM DEMO.RETAIL.RETAIL_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-forecast-by-category": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_UNITS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    forecast_category AS CATEGORY,\n    AGG(total_forecast_units) AS FORECAST_UNITS\nFROM DEMO.RETAIL.RETAIL_SV\nGROUP BY\n    forecast_category"
+    },
+    "ds-replen-priority": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ORDER_QTY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    AGG(total_recommended_order_qty) AS ORDER_QTY\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    priority IS NOT NULL\nGROUP BY\n    priority"
+    },
+    "ds-replen-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STORE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PRODUCT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STOCKOUT_DATE",
+          "type": "DATE"
+        },
+        {
+          "name": "DAYS_LEFT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ORDER_QTY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    store_name AS STORE,\n    product_name AS PRODUCT,\n    projected_stockout_date AS STOCKOUT_DATE,\n    days_until_stockout AS DAYS_LEFT,\n    recommended_order_qty AS ORDER_QTY\nFROM DEMO.RETAIL.RETAIL_SV\nWHERE\n    recommended_order_qty > 0\nORDER BY\n    DAYS_LEFT ASC\nLIMIT 100"
+    }
+  },
+  "layout": {
+    "overview": {
+      "positions": {
+        "kpi-revenue": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-units": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-gm-pct": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-asp": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "revenue-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "revenue-by-category": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "margin-by-category": {
+          "x": 0,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        },
+        "promo-vs-regular": {
+          "x": 6,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "stores-inventory": {
+      "positions": {
+        "weekday-heatmap": {
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 4
+        },
+        "stock-status": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 4
+        },
+        "revenue-at-risk": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 4
+        },
+        "format-trend": {
+          "x": 0,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "top-stores": {
+          "x": 6,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "units-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "forecast-by-category": {
+          "x": 0,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        "replen-priority": {
+          "x": 4,
+          "y": 4,
+          "w": 3,
+          "h": 4
+        },
+        "replen-plan": {
+          "x": 7,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "overview",
+      "title": "Overview",
+      "tiles": [
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Revenue (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-units",
+          "type": "chart",
+          "title": "Units Sold (28d)",
+          "datasources": [
+            "ds-kpi-units"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-gm-pct",
+          "type": "chart",
+          "title": "Gross Margin % (28d)",
+          "datasources": [
+            "ds-kpi-gm-pct"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-asp",
+          "type": "chart",
+          "title": "Avg Selling Price (28d)",
+          "datasources": [
+            "ds-kpi-asp"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 2,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-trend",
+          "type": "chart",
+          "title": "Weekly Revenue by Region (last 52 weeks)",
+          "datasources": [
+            "ds-revenue-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue"
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-by-category",
+          "type": "chart",
+          "title": "Revenue Mix by Category (last 90d)",
+          "datasources": [
+            "ds-revenue-by-category"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "REVENUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "margin-by-category",
+          "type": "chart",
+          "title": "Gross Margin % by Category (last 90d)",
+          "datasources": [
+            "ds-margin-by-category"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "GM_PCT",
+                "type": "quantitative",
+                "title": "Gross Margin %",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "y": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "GM_PCT",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "promo-vs-regular",
+          "type": "chart",
+          "title": "Monthly Revenue \u2014 Promo vs Regular",
+          "datasources": [
+            "ds-promo-vs-regular"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "temporal",
+                "timeUnit": "yearmonth",
+                "title": null
+              },
+              "y": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue"
+              },
+              "color": {
+                "field": "SALE_TYPE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#FF9F36",
+                    "#29B5E8"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "stores-inventory",
+      "title": "Stores & Inventory",
+      "tiles": [
+        {
+          "tile_id": "weekday-heatmap",
+          "type": "chart",
+          "title": "Revenue Heatmap \u2014 Region \u00d7 Weekday (last 12 weeks)",
+          "datasources": [
+            "ds-weekday-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEKDAY",
+                "type": "ordinal",
+                "title": null,
+                "sort": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ]
+              },
+              "y": {
+                "field": "REGION",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue",
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "stock-status",
+          "type": "chart",
+          "title": "Inventory Value by Stock Status",
+          "datasources": [
+            "ds-stock-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "INVENTORY_VALUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "STOCK_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-at-risk",
+          "type": "chart",
+          "title": "Revenue at Risk by Category",
+          "datasources": [
+            "ds-revenue-at-risk"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "AT_RISK",
+                "type": "quantitative",
+                "title": "Revenue at Risk"
+              },
+              "y": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "AT_RISK",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "format-trend",
+          "type": "chart",
+          "title": "Weekly Units by Store Format (last 26 weeks)",
+          "datasources": [
+            "ds-format-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "UNITS",
+                "type": "quantitative",
+                "title": "Units"
+              },
+              "color": {
+                "field": "STORE_FORMAT",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "top-stores",
+          "type": "table",
+          "title": "Store Leaderboard (last 28d)",
+          "datasources": [
+            "ds-top-stores"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "STORE"
+              },
+              {
+                "field": "REGION"
+              },
+              {
+                "field": "FORMAT"
+              },
+              {
+                "field": "REVENUE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "UNITS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "GM_PCT",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "REVENUE",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & Replenishment",
+      "tiles": [
+        {
+          "tile_id": "units-forecast",
+          "type": "chart",
+          "title": "Daily Units \u2014 Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-units-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Units"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Units"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actuals for the last 120 days and the Snowflake ML forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "forecast-by-category",
+          "type": "chart",
+          "title": "Forecast Units by Category (next 90d)",
+          "datasources": [
+            "ds-forecast-by-category"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "FORECAST_UNITS",
+                "type": "quantitative",
+                "title": "Forecast Units"
+              },
+              "y": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "FORECAST_UNITS",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "replen-priority",
+          "type": "chart",
+          "title": "Replenishment Orders by Priority",
+          "datasources": [
+            "ds-replen-priority"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "ORDER_QTY",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "PRIORITY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "replen-plan",
+          "type": "table",
+          "title": "Replenishment Plan \u2014 Most Urgent",
+          "datasources": [
+            "ds-replen-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "STORE"
+              },
+              {
+                "field": "PRODUCT"
+              },
+              {
+                "field": "STOCKOUT_DATE",
+                "format": {
+                  "date": {
+                    "date_format": "ISO_DATE"
+                  }
+                }
+              },
+              {
+                "field": "DAYS_LEFT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "ORDER_QTY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "DAYS_LEFT",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

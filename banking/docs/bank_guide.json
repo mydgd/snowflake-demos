@@ -5,7 +5,7 @@
  "accent": {"light": "#8a6a12", "dark": "#e8c25a"},
  "sources": ["banking/sql/01_schema_and_dimensions.sql", "banking/sql/02_daily_fact.sql", "banking/sql/03_state_traffic_twin.sql", "banking/sql/04_analytic_views.sql", "banking/sql/05_streaming_procedure.sql", "banking/sql/06_forecasting_and_actions.sql", "banking/sql/07_semantic_view_and_agent.sql", "banking/Machine Learning/banking_forecasting.ipynb", "banking/bank-demo-app"],
  "facts": [
-  {"k": "App", "v": "Open Snow Bank Control Tower", "href": "https://f4bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"},
+  {"k": "App", "v": "Open Snow Bank Control Tower"},
   {"k": "Schema", "v": "DEMO.BANKING"},
   {"k": "Agent (CoWork)", "v": "DEMO.BANKING.BANKING_AGENT"},
   {"k": "Data", "v": "16 branches · 64 ATMs · 70 products · 1.19M daily rows (2024 → yesterday)"},

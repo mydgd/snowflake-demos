@@ -1,0 +1,1343 @@
+{
+  "version": 2,
+  "title": "Falcon Airways — Network & Hub Operations Dashboard",
+  "datasources": {
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(flight_date)::DATE AS M FROM DEMO.AIRLINE.FALCON_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', flight_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND flight_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', flight_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND flight_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-pax": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(flight_date)::DATE AS M FROM DEMO.AIRLINE.FALCON_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', flight_date)::DATE AS BUCKET,\n        AGG(total_pax) AS VAL\n    FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND flight_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', flight_date)\n),\ncur AS (\n    SELECT AGG(total_pax) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_pax) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND flight_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-load-factor": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(flight_date)::DATE AS M FROM DEMO.AIRLINE.FALCON_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', flight_date)::DATE AS BUCKET,\n        AGG(load_factor) AS VAL\n    FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND flight_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', flight_date)\n),\ncur AS (\n    SELECT AGG(load_factor) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(load_factor) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND flight_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-otp": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(flight_date)::DATE AS M FROM DEMO.AIRLINE.FALCON_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', flight_date)::DATE AS BUCKET,\n        AGG(on_time_performance) AS VAL\n    FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND flight_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', flight_date)\n),\ncur AS (\n    SELECT AGG(on_time_performance) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(on_time_performance) AS V FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND flight_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-revenue-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    flight_week::DATE AS WEEK,\n    region AS REGION,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date >= DATEADD(week, -52, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\n    AND flight_week < DATE_TRUNC('week', (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\nGROUP BY\n    flight_week,\n    region\nORDER BY\n    WEEK"
+    },
+    "ds-revenue-by-cabin": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CABIN",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    cabin_name AS CABIN,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date > DATEADD(day, -90, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\nGROUP BY\n    cabin_name"
+    },
+    "ds-lf-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LOAD_FACTOR",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    region AS REGION,\n    AGG(load_factor) AS LOAD_FACTOR\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date > DATEADD(day, -28, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\nGROUP BY\n    region"
+    },
+    "ds-lf-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LOAD_FACTOR",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    flight_month::DATE AS MONTH,\n    region AS REGION,\n    AGG(load_factor) AS LOAD_FACTOR\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date >= DATEADD(month, -12, DATE_TRUNC('month', (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV)))\nGROUP BY\n    flight_month,\n    region"
+    },
+    "ds-top-routes": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "ROUTE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DESTINATION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "AIRCRAFT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PAX",
+          "type": "NUMBER"
+        },
+        {
+          "name": "LOAD_FACTOR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVG_FARE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "MARGIN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    route_code AS ROUTE,\n    dest_city AS DESTINATION,\n    region AS REGION,\n    aircraft_type AS AIRCRAFT,\n    AGG(total_pax) AS PAX,\n    AGG(load_factor) AS LOAD_FACTOR,\n    AGG(avg_fare) AS AVG_FARE,\n    AGG(total_revenue) AS REVENUE,\n    AGG(operating_margin_pct) AS MARGIN\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date > DATEADD(day, -28, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\nGROUP BY\n    route_code,\n    dest_city,\n    region,\n    aircraft_type\nORDER BY\n    REVENUE DESC"
+    },
+    "ds-ops-otp-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "OTP",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVG_DELAY",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    flight_date::DATE AS DAY,\n    AGG(on_time_performance) AS OTP,\n    AGG(avg_delay) AS AVG_DELAY\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    flight_date > DATEADD(day, -90, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\nGROUP BY\n    flight_date\nORDER BY\n    DAY"
+    },
+    "ds-today-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FLIGHTS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    status AS STATUS,\n    AGG(flights_today) AS FLIGHTS\nFROM DEMO.AIRLINE.FALCON_SV\nGROUP BY\n    status"
+    },
+    "ds-crew-coverage": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CREW_RANK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REQUIRED",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVAILABLE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    crew_rank AS CREW_RANK,\n    AGG(crew_required) AS REQUIRED,\n    AGG(crew_available) AS AVAILABLE\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    roster_date = (SELECT MAX(roster_date) FROM DEMO.AIRLINE.FALCON_SV)\nGROUP BY\n    crew_rank"
+    },
+    "ds-delayed-flights": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "FLIGHT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DIRECTION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ROUTE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "GATE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SCHEDULED",
+          "type": "TIMESTAMP_NTZ"
+        },
+        {
+          "name": "DELAY_MIN",
+          "type": "NUMBER"
+        },
+        {
+          "name": "GATE_CONFLICT",
+          "type": "BOOLEAN"
+        }
+      ],
+      "sql": "SELECT\n    flight_no AS FLIGHT,\n    direction AS DIRECTION,\n    today_route AS ROUTE,\n    gate_id AS GATE,\n    status AS STATUS,\n    sched_ts AS SCHEDULED,\n    delay_min AS DELAY_MIN,\n    gate_conflict AS GATE_CONFLICT\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    delay_min >= 15\n    OR gate_conflict\nORDER BY\n    DELAY_MIN DESC"
+    },
+    "ds-pax-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        flight_date::DATE AS DAY,\n        AGG(total_pax) AS VALUE\n    FROM DEMO.AIRLINE.FALCON_SV\n    WHERE\n        flight_date > DATEADD(day, -120, (SELECT MAX(flight_date) FROM DEMO.AIRLINE.FALCON_SV))\n    GROUP BY\n        flight_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_pax) AS VALUE,\n        SUM(lower_bound) AS LOWER,\n        SUM(upper_bound) AS UPPER\n    FROM DEMO.AIRLINE.FALCON_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-forecast-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CABIN",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_PAX",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    forecast_region AS REGION,\n    forecast_cabin AS CABIN,\n    AGG(total_forecast_pax) AS FORECAST_PAX\nFROM DEMO.AIRLINE.FALCON_SV\nGROUP BY\n    forecast_region,\n    forecast_cabin"
+    },
+    "ds-spill-by-priority": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SPILL_PAX",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    AGG(total_spill_30d) AS SPILL_PAX\nFROM DEMO.AIRLINE.FALCON_SV\nGROUP BY\n    priority"
+    },
+    "ds-capacity-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ROUTE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CABIN",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ACTION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FCST_LF",
+          "type": "FLOAT"
+        },
+        {
+          "name": "SPILL_30D",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    cap_route AS ROUTE,\n    cap_cabin AS CABIN,\n    recommended_action AS ACTION,\n    forecast_load_factor AS FCST_LF,\n    spill_pax_30d AS SPILL_30D\nFROM DEMO.AIRLINE.FALCON_SV\nWHERE\n    spill_pax_30d IS NOT NULL\nORDER BY\n    SPILL_30D DESC"
+    }
+  },
+  "layout": {
+    "network": {
+      "positions": {
+        "kpi-revenue": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-pax": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-load-factor": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-otp": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "revenue-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "revenue-by-cabin": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "lf-by-region": {
+          "x": 0,
+          "y": 6,
+          "w": 4,
+          "h": 4
+        },
+        "lf-heatmap": {
+          "x": 4,
+          "y": 6,
+          "w": 8,
+          "h": 4
+        },
+        "top-routes": {
+          "x": 0,
+          "y": 10,
+          "w": 12,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "hub-ops": {
+      "positions": {
+        "ops-otp-trend": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 4
+        },
+        "today-status": {
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "crew-coverage": {
+          "x": 0,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "delayed-flights": {
+          "x": 6,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        }
+      }
+    },
+    "forecast-capacity": {
+      "positions": {
+        "pax-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "forecast-by-region": {
+          "x": 0,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "spill-by-priority": {
+          "x": 5,
+          "y": 4,
+          "w": 3,
+          "h": 4
+        },
+        "capacity-plan": {
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "network",
+      "title": "Network Overview",
+      "tiles": [
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Passenger Revenue (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-pax",
+          "type": "chart",
+          "title": "Passengers (28d)",
+          "datasources": [
+            "ds-kpi-pax"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-load-factor",
+          "type": "chart",
+          "title": "Load Factor (28d)",
+          "datasources": [
+            "ds-kpi-load-factor"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-otp",
+          "type": "chart",
+          "title": "On-Time Performance (28d)",
+          "datasources": [
+            "ds-kpi-otp"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-trend",
+          "type": "chart",
+          "title": "Weekly Revenue by Region (last 52 weeks)",
+          "datasources": [
+            "ds-revenue-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue (USD)"
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-by-cabin",
+          "type": "chart",
+          "title": "Revenue Mix by Cabin (last 90d)",
+          "datasources": [
+            "ds-revenue-by-cabin"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "REVENUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CABIN",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "lf-by-region",
+          "type": "chart",
+          "title": "Load Factor by Region (last 28d)",
+          "datasources": [
+            "ds-lf-by-region"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "LOAD_FACTOR",
+                "type": "quantitative",
+                "title": "Load Factor",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "y": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "LOAD_FACTOR",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "lf-heatmap",
+          "type": "chart",
+          "title": "Load Factor Heatmap — Region × Month",
+          "datasources": [
+            "ds-lf-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "ordinal",
+                "timeUnit": "yearmonth",
+                "title": null
+              },
+              "y": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "LOAD_FACTOR",
+                "type": "quantitative",
+                "title": "Load Factor",
+                "scale": {
+                  "scheme": "teals"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "top-routes",
+          "type": "table",
+          "title": "Route Performance (last 28d)",
+          "datasources": [
+            "ds-top-routes"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "ROUTE"
+              },
+              {
+                "field": "DESTINATION"
+              },
+              {
+                "field": "REGION"
+              },
+              {
+                "field": "AIRCRAFT"
+              },
+              {
+                "field": "PAX",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "LOAD_FACTOR",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "AVG_FARE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "REVENUE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "MARGIN",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "REVENUE",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "hub-ops",
+      "title": "DXB Hub Operations",
+      "tiles": [
+        {
+          "tile_id": "ops-otp-trend",
+          "type": "chart",
+          "title": "Daily On-Time Performance & Avg Delay (last 90d)",
+          "datasources": [
+            "ds-ops-otp-trend"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "bar",
+                  "color": "#FF9F36",
+                  "opacity": 0.5
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "AVG_DELAY",
+                    "type": "quantitative",
+                    "title": "Avg Delay (min)"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "color": "#11567F",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "OTP",
+                    "type": "quantitative",
+                    "title": "OTP",
+                    "axis": {
+                      "format": ".0%"
+                    }
+                  }
+                }
+              }
+            ],
+            "resolve": {
+              "scale": {
+                "y": "independent"
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "today-status",
+          "type": "chart",
+          "title": "Today's DXB Flights by Status",
+          "datasources": [
+            "ds-today-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "FLIGHTS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "crew-coverage",
+          "type": "chart",
+          "title": "Crew Required vs Available by Rank (latest roster)",
+          "datasources": [
+            "ds-crew-coverage"
+          ],
+          "spec": {
+            "transform": [
+              {
+                "fold": [
+                  "REQUIRED",
+                  "AVAILABLE"
+                ],
+                "as": [
+                  "MEASURE",
+                  "CREW"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "y": {
+                "field": "CREW_RANK",
+                "type": "nominal",
+                "title": null
+              },
+              "yOffset": {
+                "field": "MEASURE",
+                "type": "nominal"
+              },
+              "x": {
+                "field": "CREW",
+                "type": "quantitative",
+                "title": "Crew"
+              },
+              "color": {
+                "field": "MEASURE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "delayed-flights",
+          "type": "table",
+          "title": "Today's Delayed Flights & Gate Conflicts",
+          "datasources": [
+            "ds-delayed-flights"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "FLIGHT"
+              },
+              {
+                "field": "DIRECTION"
+              },
+              {
+                "field": "ROUTE"
+              },
+              {
+                "field": "GATE"
+              },
+              {
+                "field": "STATUS"
+              },
+              {
+                "field": "SCHEDULED",
+                "format": {
+                  "date": {
+                    "date_format": "ISO_DATETIME_SEP_BY_SPACE"
+                  }
+                }
+              },
+              {
+                "field": "DELAY_MIN",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "GATE_CONFLICT"
+              }
+            ],
+            "sort": [
+              {
+                "field": "DELAY_MIN",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-capacity",
+      "title": "Forecast & Capacity Plan",
+      "tiles": [
+        {
+          "tile_id": "pax-forecast",
+          "type": "chart",
+          "title": "Daily Passengers — Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-pax-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Passengers"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Passengers"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actuals for the last 120 days and the Snowflake ML demand forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "forecast-by-region",
+          "type": "chart",
+          "title": "Forecast Passengers by Region & Cabin (next 90d)",
+          "datasources": [
+            "ds-forecast-by-region"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "FORECAST_PAX",
+                "type": "quantitative",
+                "title": "Forecast Passengers"
+              },
+              "y": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "CABIN",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "spill-by-priority",
+          "type": "chart",
+          "title": "30-Day Spill by Plan Priority",
+          "datasources": [
+            "ds-spill-by-priority"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "SPILL_PAX",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "PRIORITY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "capacity-plan",
+          "type": "table",
+          "title": "Capacity Plan — Recommended Actions",
+          "datasources": [
+            "ds-capacity-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "ROUTE"
+              },
+              {
+                "field": "CABIN"
+              },
+              {
+                "field": "ACTION"
+              },
+              {
+                "field": "FCST_LF",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "SPILL_30D",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "SPILL_30D",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "siArtifactId": "3bb7a76f-a120-4ff5-beae-456997c3c792",
+  "siArtifactIdempotencyKey": "8fd4ad5b-f0df-4ba0-b4e3-edee54a4e12d"
+}

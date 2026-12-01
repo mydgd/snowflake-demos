@@ -1,0 +1,1364 @@
+{
+  "version": 2,
+  "title": "Snow Logistics \u2014 European Road Freight Dashboard",
+  "datasources": {
+    "ds-kpi-parcels": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(total_parcels) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(total_parcels) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_parcels) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-on-time": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(on_time_pct) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(on_time_pct) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(on_time_pct) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-cost-per-parcel": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(cost_per_parcel) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(cost_per_parcel) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(cost_per_parcel) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-parcels-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "SEGMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PARCELS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    ship_week::DATE AS WEEK,\n    segment AS SEGMENT,\n    AGG(total_parcels) AS PARCELS\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date >= DATEADD(week, -52, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\n    AND ship_week < DATE_TRUNC('week', (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    ship_week,\n    segment\nORDER BY\n    WEEK"
+    },
+    "ds-revenue-by-service": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SERVICE_LEVEL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    service_level AS SERVICE_LEVEL,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date > DATEADD(day, -90, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    service_level"
+    },
+    "ds-otp-by-corridor": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CORRIDOR",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ON_TIME",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    corridor AS CORRIDOR,\n    AGG(on_time_pct) AS ON_TIME\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date > DATEADD(day, -28, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    corridor"
+    },
+    "ds-lane-performance": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "LANE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ORIGIN",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DESTINATION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CORRIDOR",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PARCELS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "ON_TIME",
+          "type": "FLOAT"
+        },
+        {
+          "name": "REVENUE_EUR",
+          "type": "FLOAT"
+        },
+        {
+          "name": "MARGIN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    lane_code AS LANE,\n    origin_city AS ORIGIN,\n    dest_city AS DESTINATION,\n    corridor AS CORRIDOR,\n    AGG(total_parcels) AS PARCELS,\n    AGG(on_time_pct) AS ON_TIME,\n    AGG(total_revenue) AS REVENUE_EUR,\n    AGG(margin_pct) AS MARGIN\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date > DATEADD(day, -28, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    lane_code,\n    origin_city,\n    dest_city,\n    corridor\nORDER BY\n    PARCELS DESC"
+    },
+    "ds-kpi-co2": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(total_co2_kg) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(total_co2_kg) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_co2_kg) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-margin": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ship_date)::DATE AS M FROM DEMO.LOGISTICS.LOGISTICS_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ship_date)::DATE AS BUCKET,\n        AGG(margin_pct) AS VAL\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ship_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ship_date)\n),\ncur AS (\n    SELECT AGG(margin_pct) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(margin_pct) AS V FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ship_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-hub-capacity-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CAPACITY_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "HUBS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    capacity_status AS CAPACITY_STATUS,\n    COUNT(DISTINCT cap_hub_code) AS HUBS\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    capacity_status IS NOT NULL\nGROUP BY\n    capacity_status"
+    },
+    "ds-parcel-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CORRIDOR",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "WEEKDAY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PARCELS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    corridor AS CORRIDOR,\n    DAYNAME(ship_date) AS WEEKDAY,\n    AGG(total_parcels) AS PARCELS\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date > DATEADD(week, -12, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    corridor,\n    DAYNAME(ship_date)"
+    },
+    "ds-hub-utilisation": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HUB",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "UTILISATION",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    cap_hub_code AS HUB,\n    AGG(avg_projected_utilisation) AS UTILISATION\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    cap_hub_code IS NOT NULL\nGROUP BY\n    cap_hub_code"
+    },
+    "ds-co2-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "CO2_KG",
+          "type": "FLOAT"
+        },
+        {
+          "name": "COST_PER_PARCEL",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    ship_week::DATE AS WEEK,\n    AGG(total_co2_kg) AS CO2_KG,\n    AGG(cost_per_parcel) AS COST_PER_PARCEL\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    ship_date >= DATEADD(week, -26, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\n    AND ship_week < DATE_TRUNC('week', (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\nGROUP BY\n    ship_week\nORDER BY\n    WEEK"
+    },
+    "ds-parcels-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        ship_date::DATE AS DAY,\n        AGG(total_parcels) AS VALUE\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    WHERE\n        ship_date > DATEADD(day, -120, (SELECT MAX(ship_date) FROM DEMO.LOGISTICS.LOGISTICS_SV))\n    GROUP BY\n        ship_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_parcels) AS VALUE,\n        SUM(lower_bound) AS LOWER,\n        SUM(upper_bound) AS UPPER\n    FROM DEMO.LOGISTICS.LOGISTICS_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-forecast-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SEGMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_PARCELS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    forecast_region AS REGION,\n    forecast_segment AS SEGMENT,\n    AGG(total_forecast_parcels) AS FORECAST_PARCELS\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nGROUP BY\n    forecast_region,\n    forecast_segment"
+    },
+    "ds-trucks-by-priority": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "EXTRA_TRUCKS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    AGG(total_extra_trucks) AS EXTRA_TRUCKS\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    priority IS NOT NULL\nGROUP BY\n    priority"
+    },
+    "ds-linehaul-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LANE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DAILY_PARCELS_FC",
+          "type": "FLOAT"
+        },
+        {
+          "name": "GROWTH_PCT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXTRA_TRUCKS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EST_COST_EUR",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    plan_lane_code AS LANE,\n    daily_parcels_fc AS DAILY_PARCELS_FC,\n    growth_pct AS GROWTH_PCT,\n    extra_trucks_needed AS EXTRA_TRUCKS,\n    est_cost_eur AS EST_COST_EUR\nFROM DEMO.LOGISTICS.LOGISTICS_SV\nWHERE\n    extra_trucks_needed > 0\nORDER BY\n    EXTRA_TRUCKS DESC"
+    }
+  },
+  "layout": {
+    "overview": {
+      "positions": {
+        "kpi-parcels": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-revenue": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-on-time": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-cost-per-parcel": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "parcels-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "revenue-by-service": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "otp-by-corridor": {
+          "x": 0,
+          "y": 6,
+          "w": 5,
+          "h": 4
+        },
+        "lane-performance": {
+          "x": 5,
+          "y": 6,
+          "w": 7,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "hubs": {
+      "positions": {
+        "kpi-co2": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-margin": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "hub-capacity-status": {
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 4
+        },
+        "parcel-heatmap": {
+          "x": 0,
+          "y": 2,
+          "w": 6,
+          "h": 2
+        },
+        "hub-utilisation": {
+          "x": 0,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "co2-trend": {
+          "x": 6,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "parcels-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "forecast-by-region": {
+          "x": 0,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "trucks-by-priority": {
+          "x": 5,
+          "y": 4,
+          "w": 3,
+          "h": 4
+        },
+        "linehaul-plan": {
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "overview",
+      "title": "Network Overview",
+      "tiles": [
+        {
+          "tile_id": "kpi-parcels",
+          "type": "chart",
+          "title": "Parcels (28d)",
+          "datasources": [
+            "ds-kpi-parcels"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Revenue (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "\u20ac "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-on-time",
+          "type": "chart",
+          "title": "On-Time Delivery (28d)",
+          "datasources": [
+            "ds-kpi-on-time"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-cost-per-parcel",
+          "type": "chart",
+          "title": "Cost per Parcel (28d)",
+          "datasources": [
+            "ds-kpi-cost-per-parcel"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 2,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "\u20ac "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "parcels-trend",
+          "type": "chart",
+          "title": "Weekly Parcels by Customer Segment (last 52 weeks)",
+          "datasources": [
+            "ds-parcels-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "PARCELS",
+                "type": "quantitative",
+                "title": "Parcels"
+              },
+              "color": {
+                "field": "SEGMENT",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-by-service",
+          "type": "chart",
+          "title": "Revenue by Service Level (last 90d)",
+          "datasources": [
+            "ds-revenue-by-service"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "REVENUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "SERVICE_LEVEL",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "otp-by-corridor",
+          "type": "chart",
+          "title": "On-Time % by Corridor (last 28d)",
+          "datasources": [
+            "ds-otp-by-corridor"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "ON_TIME",
+                "type": "quantitative",
+                "title": "On-time %",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "y": {
+                "field": "CORRIDOR",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "ON_TIME",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "lane-performance",
+          "type": "table",
+          "title": "Lane Performance (last 28d)",
+          "datasources": [
+            "ds-lane-performance"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "LANE"
+              },
+              {
+                "field": "ORIGIN"
+              },
+              {
+                "field": "DESTINATION"
+              },
+              {
+                "field": "CORRIDOR"
+              },
+              {
+                "field": "PARCELS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "ON_TIME",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "REVENUE_EUR",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "MARGIN",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "PARCELS",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "hubs",
+      "title": "Hubs & Sustainability",
+      "tiles": [
+        {
+          "tile_id": "kpi-co2",
+          "type": "chart",
+          "title": "CO\u2082 Emitted (28d)",
+          "datasources": [
+            "ds-kpi-co2"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": " kg"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-margin",
+          "type": "chart",
+          "title": "Operating Margin % (28d)",
+          "datasources": [
+            "ds-kpi-margin"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "hub-capacity-status",
+          "type": "chart",
+          "title": "Hubs by Capacity Status (now)",
+          "datasources": [
+            "ds-hub-capacity-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "HUBS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CAPACITY_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "parcel-heatmap",
+          "type": "chart",
+          "title": "Parcel Heatmap \u2014 Corridor \u00d7 Weekday (last 12 weeks)",
+          "datasources": [
+            "ds-parcel-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEKDAY",
+                "type": "ordinal",
+                "title": null,
+                "sort": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ]
+              },
+              "y": {
+                "field": "CORRIDOR",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "PARCELS",
+                "type": "quantitative",
+                "title": "Parcels",
+                "scale": {
+                  "scheme": "purples"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "hub-utilisation",
+          "type": "chart",
+          "title": "Projected Hub Utilisation",
+          "datasources": [
+            "ds-hub-utilisation"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "UTILISATION",
+                "type": "quantitative",
+                "title": "Projected utilisation",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "y": {
+                "field": "HUB",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "UTILISATION",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "co2-trend",
+          "type": "chart",
+          "title": "Weekly CO\u2082 (kg) and Cost per Parcel (last 26 weeks)",
+          "datasources": [
+            "ds-co2-trend"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "bar",
+                  "color": "#71D3DC",
+                  "cornerRadiusEnd": 3
+                },
+                "encoding": {
+                  "x": {
+                    "field": "WEEK",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "CO2_KG",
+                    "type": "quantitative",
+                    "title": "CO\u2082 (kg)"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "color": "#11567F",
+                  "strokeWidth": 2.5
+                },
+                "encoding": {
+                  "x": {
+                    "field": "WEEK",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "COST_PER_PARCEL",
+                    "type": "quantitative",
+                    "title": "Cost per parcel (\u20ac)"
+                  }
+                }
+              }
+            ],
+            "resolve": {
+              "scale": {
+                "y": "independent"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & Linehaul Plan",
+      "tiles": [
+        {
+          "tile_id": "parcels-forecast",
+          "type": "chart",
+          "title": "Daily Parcels \u2014 Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-parcels-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Parcels"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Parcels"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actual parcels for the last 120 days and the Snowflake ML forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "forecast-by-region",
+          "type": "chart",
+          "title": "Forecast Parcels by Region & Segment (next 90d)",
+          "datasources": [
+            "ds-forecast-by-region"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "FORECAST_PARCELS",
+                "type": "quantitative",
+                "title": "Forecast parcels"
+              },
+              "y": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "SEGMENT",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "trucks-by-priority",
+          "type": "chart",
+          "title": "Extra Trucks Needed by Priority",
+          "datasources": [
+            "ds-trucks-by-priority"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "EXTRA_TRUCKS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "PRIORITY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "linehaul-plan",
+          "type": "table",
+          "title": "Linehaul Plan \u2014 Lanes Needing Capacity",
+          "datasources": [
+            "ds-linehaul-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "LANE"
+              },
+              {
+                "field": "DAILY_PARCELS_FC",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "GROWTH_PCT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "EXTRA_TRUCKS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "EST_COST_EUR",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "EXTRA_TRUCKS",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1382 @@
+{
+  "version": 2,
+  "title": "SnowPort International (SNW) \u2014 Airport Operations Dashboard",
+  "datasources": {
+    "ds-kpi-flights": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(flight_date))::DATE AS M FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n),\nseries AS (\n    SELECT\n        flight_date::DATE AS BUCKET,\n        AGG(total_flights) AS VAL\n    FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date <= (SELECT M FROM mx)\n    GROUP BY\n        flight_date\n),\ncur AS (\n    SELECT AGG(total_flights) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(total_flights) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-otp": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(flight_date))::DATE AS M FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n),\nseries AS (\n    SELECT\n        flight_date::DATE AS BUCKET,\n        AGG(otp_pct) AS VAL\n    FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date <= (SELECT M FROM mx)\n    GROUP BY\n        flight_date\n),\ncur AS (\n    SELECT AGG(otp_pct) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(otp_pct) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-avg-delay": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(flight_date))::DATE AS M FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n),\nseries AS (\n    SELECT\n        flight_date::DATE AS BUCKET,\n        AGG(avg_delay_minutes) AS VAL\n    FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date <= (SELECT M FROM mx)\n    GROUP BY\n        flight_date\n),\ncur AS (\n    SELECT AGG(avg_delay_minutes) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(avg_delay_minutes) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-cancelled": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(flight_date))::DATE AS M FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n),\nseries AS (\n    SELECT\n        flight_date::DATE AS BUCKET,\n        AGG(cancelled_flights) AS VAL\n    FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date <= (SELECT M FROM mx)\n    GROUP BY\n        flight_date\n),\ncur AS (\n    SELECT AGG(cancelled_flights) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(cancelled_flights) AS V FROM DEMO.AIRPORT.SV_FLIGHT_OPS\n    WHERE\n        flight_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-flights-by-hour": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HOUR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DIRECTION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FLIGHTS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    scheduled_hour AS HOUR,\n    direction AS DIRECTION,\n    AGG(total_flights) AS FLIGHTS\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nWHERE\n    flight_date = (SELECT MAX(flight_date) FROM DEMO.AIRPORT.SV_FLIGHT_OPS)\nGROUP BY\n    scheduled_hour,\n    direction\nORDER BY\n    HOUR"
+    },
+    "ds-delay-causes": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CAUSE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DELAYED",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    delay_category AS CAUSE,\n    AGG(delayed_flights) AS DELAYED\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nWHERE\n    delay_category IS NOT NULL\nGROUP BY\n    delay_category"
+    },
+    "ds-otp-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "OTP_PCT",
+          "type": "NUMBER"
+        },
+        {
+          "name": "DELAYED",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    flight_date::DATE AS DAY,\n    AGG(otp_pct) AS OTP_PCT,\n    AGG(delayed_flights) AS DELAYED\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nGROUP BY\n    flight_date\nORDER BY\n    DAY"
+    },
+    "ds-otp-by-airline": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AIRLINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OTP_PCT",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    airline_name AS AIRLINE,\n    AGG(otp_pct) AS OTP_PCT\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nGROUP BY\n    airline_name"
+    },
+    "ds-gate-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PIER",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "HOUR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "UTILIZATION",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    util_pier AS PIER,\n    util_hour AS HOUR,\n    AGG(gate_utilization_pct) AS UTILIZATION\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nWHERE\n    util_date = (SELECT DATEADD(day, -1, MAX(util_date)) FROM DEMO.AIRPORT.SV_FLIGHT_OPS)\nGROUP BY\n    util_pier,\n    util_hour"
+    },
+    "ds-runway-usage": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "RUNWAY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FLIGHTS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    runway_designator AS RUNWAY,\n    AGG(total_flights) AS FLIGHTS\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nWHERE\n    runway_designator IS NOT NULL\nGROUP BY\n    runway_designator"
+    },
+    "ds-taxi-by-body": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AIRCRAFT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TAXI_MIN",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    aircraft_type AS AIRCRAFT,\n    AGG(avg_taxi_minutes) AS TAXI_MIN\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nWHERE\n    aircraft_type IS NOT NULL\nGROUP BY\n    aircraft_type"
+    },
+    "ds-airline-scorecard": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "AIRLINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ALLIANCE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FLIGHTS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PAX",
+          "type": "FLOAT"
+        },
+        {
+          "name": "OTP_PCT",
+          "type": "NUMBER"
+        },
+        {
+          "name": "AVG_DELAY",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CANCELLED",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    airline_name AS AIRLINE,\n    alliance AS ALLIANCE,\n    AGG(total_flights) AS FLIGHTS,\n    AGG(total_pax) AS PAX,\n    AGG(otp_pct) AS OTP_PCT,\n    AGG(avg_delay_minutes) AS AVG_DELAY,\n    AGG(cancelled_flights) AS CANCELLED\nFROM DEMO.AIRPORT.SV_FLIGHT_OPS\nGROUP BY\n    airline_name,\n    alliance\nORDER BY\n    FLIGHTS DESC"
+    },
+    "ds-kpi-mbr": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(kpi_date))::DATE AS M FROM DEMO.AIRPORT.SV_BAGGAGE\n),\nseries AS (\n    SELECT\n        kpi_date::DATE AS BUCKET,\n        AGG(mishandled_per_1000_pax) AS VAL\n    FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date <= (SELECT M FROM mx)\n    GROUP BY\n        kpi_date\n),\ncur AS (\n    SELECT AGG(mishandled_per_1000_pax) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(mishandled_per_1000_pax) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-bags-loaded": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(kpi_date))::DATE AS M FROM DEMO.AIRPORT.SV_BAGGAGE\n),\nseries AS (\n    SELECT\n        kpi_date::DATE AS BUCKET,\n        AGG(total_bags_loaded) AS VAL\n    FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date <= (SELECT M FROM mx)\n    GROUP BY\n        kpi_date\n),\ncur AS (\n    SELECT AGG(total_bags_loaded) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(total_bags_loaded) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-transfer-share": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(kpi_date))::DATE AS M FROM DEMO.AIRPORT.SV_BAGGAGE\n),\nseries AS (\n    SELECT\n        kpi_date::DATE AS BUCKET,\n        AGG(transfer_share_pct) AS VAL\n    FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date <= (SELECT M FROM mx)\n    GROUP BY\n        kpi_date\n),\ncur AS (\n    SELECT AGG(transfer_share_pct) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(transfer_share_pct) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-short-connect": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT DATEADD(day, -1, MAX(kpi_date))::DATE AS M FROM DEMO.AIRPORT.SV_BAGGAGE\n),\nseries AS (\n    SELECT\n        kpi_date::DATE AS BUCKET,\n        AGG(total_short_connect_bags) AS VAL\n    FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date <= (SELECT M FROM mx)\n    GROUP BY\n        kpi_date\n),\ncur AS (\n    SELECT AGG(total_short_connect_bags) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = (SELECT M FROM mx)\n),\nprv AS (\n    SELECT AGG(total_short_connect_bags) AS V FROM DEMO.AIRPORT.SV_BAGGAGE\n    WHERE\n        kpi_date = DATEADD(day, -1, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-mbr-by-hour": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HOUR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "TERMINAL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "MISHANDLED",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    kpi_hour AS HOUR,\n    kpi_terminal AS TERMINAL,\n    AGG(total_mishandled_bags) AS MISHANDLED\nFROM DEMO.AIRPORT.SV_BAGGAGE\nWHERE\n    kpi_date = (SELECT DATEADD(day, -1, MAX(kpi_date)) FROM DEMO.AIRPORT.SV_BAGGAGE)\nGROUP BY\n    kpi_hour,\n    kpi_terminal\nORDER BY\n    HOUR"
+    },
+    "ds-exceptions-by-type": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "EXCEPTION_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "EXCEPTIONS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    exception_type AS EXCEPTION_TYPE,\n    AGG(exception_count) AS EXCEPTIONS\nFROM DEMO.AIRPORT.SV_BAGGAGE\nGROUP BY\n    exception_type"
+    },
+    "ds-zone-throughput": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "ZONE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ZONE_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "BAGS_PER_HOUR",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    zone_name AS ZONE,\n    zone_type AS ZONE_TYPE,\n    AGG(avg_bags_per_hour) AS BAGS_PER_HOUR\nFROM DEMO.AIRPORT.SV_BAGGAGE\nGROUP BY\n    zone_name,\n    zone_type"
+    },
+    "ds-zone-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "ZONE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "HOUR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "BAGS_SCANNED",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    zone_name AS ZONE,\n    zone_hour AS HOUR,\n    AGG(total_bags_scanned) AS BAGS_SCANNED\nFROM DEMO.AIRPORT.SV_BAGGAGE\nWHERE\n    zone_date = (SELECT DATEADD(day, -1, MAX(zone_date)) FROM DEMO.AIRPORT.SV_BAGGAGE)\nGROUP BY\n    zone_name,\n    zone_hour"
+    }
+  },
+  "layout": {
+    "flight-ops": {
+      "positions": {
+        "kpi-flights": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-otp": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-avg-delay": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-cancelled": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "flights-by-hour": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "delay-causes": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "otp-trend": {
+          "x": 0,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        },
+        "otp-by-airline": {
+          "x": 6,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "gates-runways": {
+      "positions": {
+        "gate-heatmap": {
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 4
+        },
+        "runway-usage": {
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "taxi-by-body": {
+          "x": 0,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "airline-scorecard": {
+          "x": 5,
+          "y": 4,
+          "w": 7,
+          "h": 4
+        }
+      }
+    },
+    "baggage": {
+      "positions": {
+        "kpi-mbr": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-bags-loaded": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-transfer-share": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-short-connect": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "mbr-by-hour": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "exceptions-by-type": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "zone-throughput": {
+          "x": 0,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        },
+        "zone-heatmap": {
+          "x": 6,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "flight-ops",
+      "title": "Flight Operations",
+      "tiles": [
+        {
+          "tile_id": "kpi-flights",
+          "type": "chart",
+          "title": "Flights (last full day)",
+          "datasources": [
+            "ds-kpi-flights"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-otp",
+          "type": "chart",
+          "title": "On-Time Performance",
+          "datasources": [
+            "ds-kpi-otp"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": "%"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-avg-delay",
+          "type": "chart",
+          "title": "Avg Delay",
+          "datasources": [
+            "ds-kpi-avg-delay"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": " min"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-cancelled",
+          "type": "chart",
+          "title": "Cancellations",
+          "datasources": [
+            "ds-kpi-cancelled"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "flights-by-hour",
+          "type": "chart",
+          "title": "Scheduled Movements by Hour \u2014 Today",
+          "datasources": [
+            "ds-flights-by-hour"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "x": {
+                "field": "HOUR",
+                "type": "ordinal",
+                "title": "Hour of day"
+              },
+              "y": {
+                "field": "FLIGHTS",
+                "type": "quantitative",
+                "title": "Flights"
+              },
+              "color": {
+                "field": "DIRECTION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "delay-causes",
+          "type": "chart",
+          "title": "Delay Causes \u2014 Delayed Flights (8 days)",
+          "datasources": [
+            "ds-delay-causes"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "DELAYED",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CAUSE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "otp-trend",
+          "type": "chart",
+          "title": "Daily OTP % and Delayed Flights",
+          "datasources": [
+            "ds-otp-trend"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "bar",
+                  "color": "#FF9F36",
+                  "opacity": 0.55,
+                  "cornerRadiusEnd": 3
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "timeUnit": "yearmonthdate",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "DELAYED",
+                    "type": "quantitative",
+                    "title": "Delayed flights"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "color": "#11567F",
+                  "strokeWidth": 2.5
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "timeUnit": "yearmonthdate",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "OTP_PCT",
+                    "type": "quantitative",
+                    "title": "OTP %"
+                  }
+                }
+              }
+            ],
+            "resolve": {
+              "scale": {
+                "y": "independent"
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "otp-by-airline",
+          "type": "chart",
+          "title": "OTP % by Airline (8 days)",
+          "datasources": [
+            "ds-otp-by-airline"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "OTP_PCT",
+                "type": "quantitative",
+                "title": "OTP %"
+              },
+              "y": {
+                "field": "AIRLINE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "OTP_PCT",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "gates-runways",
+      "title": "Gates & Runways",
+      "tiles": [
+        {
+          "tile_id": "gate-heatmap",
+          "type": "chart",
+          "title": "Gate Utilization % \u2014 Pier \u00d7 Hour (last full day)",
+          "datasources": [
+            "ds-gate-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "HOUR",
+                "type": "ordinal",
+                "title": null
+              },
+              "y": {
+                "field": "PIER",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "UTILIZATION",
+                "type": "quantitative",
+                "title": "Utilization",
+                "scale": {
+                  "scheme": "orangered"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "runway-usage",
+          "type": "chart",
+          "title": "Movements by Runway (8 days)",
+          "datasources": [
+            "ds-runway-usage"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "FLIGHTS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "RUNWAY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "taxi-by-body",
+          "type": "chart",
+          "title": "Avg Taxi Time by Aircraft Type",
+          "datasources": [
+            "ds-taxi-by-body"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "TAXI_MIN",
+                "type": "quantitative",
+                "title": "Avg taxi (min)"
+              },
+              "y": {
+                "field": "AIRCRAFT",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "TAXI_MIN",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "airline-scorecard",
+          "type": "table",
+          "title": "Airline Scorecard (8 days)",
+          "datasources": [
+            "ds-airline-scorecard"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "AIRLINE"
+              },
+              {
+                "field": "ALLIANCE"
+              },
+              {
+                "field": "FLIGHTS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "PAX",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "OTP_PCT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "AVG_DELAY",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "CANCELLED",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "FLIGHTS",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "baggage",
+      "title": "Baggage",
+      "tiles": [
+        {
+          "tile_id": "kpi-mbr",
+          "type": "chart",
+          "title": "Mishandled per 1,000 Pax",
+          "datasources": [
+            "ds-kpi-mbr"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 2,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-bags-loaded",
+          "type": "chart",
+          "title": "Bags Loaded",
+          "datasources": [
+            "ds-kpi-bags-loaded"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-transfer-share",
+          "type": "chart",
+          "title": "Transfer Share",
+          "datasources": [
+            "ds-kpi-transfer-share"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 1,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": "%"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-short-connect",
+          "type": "chart",
+          "title": "Short-Connect Bags",
+          "datasources": [
+            "ds-kpi-short-connect"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior day",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "mbr-by-hour",
+          "type": "chart",
+          "title": "Mishandled Bags by Hour & Terminal \u2014 Last Full Day",
+          "datasources": [
+            "ds-mbr-by-hour"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "HOUR",
+                "type": "quantitative",
+                "title": "Hour of day"
+              },
+              "y": {
+                "field": "MISHANDLED",
+                "type": "quantitative",
+                "title": "Mishandled bags"
+              },
+              "color": {
+                "field": "TERMINAL",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "exceptions-by-type",
+          "type": "chart",
+          "title": "Bag Exceptions by Type",
+          "datasources": [
+            "ds-exceptions-by-type"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "EXCEPTIONS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "EXCEPTION_TYPE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "zone-throughput",
+          "type": "chart",
+          "title": "Avg Bags per Hour by Zone",
+          "datasources": [
+            "ds-zone-throughput"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "y": {
+                "field": "ZONE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "x": {
+                "field": "BAGS_PER_HOUR",
+                "type": "quantitative",
+                "title": "Bags / hour"
+              },
+              "color": {
+                "field": "ZONE_TYPE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "zone-heatmap",
+          "type": "chart",
+          "title": "Scan Throughput Heatmap \u2014 Zone \u00d7 Hour (last full day)",
+          "datasources": [
+            "ds-zone-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "HOUR",
+                "type": "ordinal",
+                "title": null
+              },
+              "y": {
+                "field": "ZONE",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "BAGS_SCANNED",
+                "type": "quantitative",
+                "title": "Bags Scanned",
+                "scale": {
+                  "scheme": "tealblues"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

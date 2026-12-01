@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0b0918"/>
+  <!-- medical cross -->
+  <path d="M26 14h12v12h12v12H38v12H26V38H14V26h12z" stroke="#29b5e8" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- heartbeat -->
+  <path d="M12 33h10l3-6 5 12 4-9 2 3h16" stroke="#2ee6b0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- snowflake spark -->
+  <path d="M52 6v8M48 10h8M49.2 7.2l5.6 5.6M54.8 7.2l-5.6 5.6" stroke="#29b5e8" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

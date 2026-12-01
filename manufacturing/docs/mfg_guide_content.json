@@ -21,8 +21,7 @@
  "facts": [
   {
    "k": "App",
-   "v": "Open Snow Factory Control Tower",
-   "href": "https://n3bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"
+   "v": "Open Snow Factory Control Tower"
   },
   {
    "k": "Schema",

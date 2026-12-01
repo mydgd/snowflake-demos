@@ -1,0 +1,101 @@
+{
+ "title": "Snow Mart Control Tower — Retail Demo Guide",
+ "eyebrow": "Retail · Snowflake end-to-end demo",
+ "subtitle": "A 20-store retailer run live on Snowflake: streaming POS and store sensors, ML demand forecasting with what-if simulation, a store digital twin, forecast-driven replenishment and CoWork — a Cortex Agent that answers in English or Turkish.",
+ "accent": {"light": "#4d6b00", "dark": "#c6f432"},
+ "sources": ["retail/sql/01_schema_and_dimensions.sql", "retail/sql/05_streaming_procedure.sql", "retail/sql/06_forecasting_and_replenishment.sql", "retail/sql/07_semantic_view_and_agent.sql", "retail/Machine Learning/retail_forecasting.ipynb", "retail/retail-demo-app"],
+ "facts": [
+  {"k": "App", "v": "Open Snow Mart Control Tower", "href": "https://j3bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"},
+  {"k": "Schema", "v": "DEMO.RETAIL"},
+  {"k": "Agent (CoWork)", "v": "DEMO.RETAIL.RETAIL_AGENT"},
+  {"k": "Data", "v": "20 stores · 216 SKUs · 4.6M daily rows (2024 → yesterday)"},
+  {"k": "Languages", "v": "English / Türkçe (header switch)"}
+ ],
+ "layers": [
+  {"name": "Sources (synthetic)", "items": [
+   {"title": "Master data", "detail": "Stores with real city coordinates, SKUs with price, cost, lead time and price elasticity, calendar with holidays and temperature, promotions, loyalty customers.", "objects": ["STORES", "PRODUCTS", "CALENDAR", "PROMOTIONS", "CUSTOMERS"]},
+   {"title": "History", "detail": "Daily sales with trend, weekday, Q4 season, Black Friday/Christmas spikes, weather and promo lift; hourly footfall; inventory history.", "objects": ["DAILY_SALES", "STORE_FOOTFALL", "INVENTORY_HISTORY"]}
+  ]},
+  {"name": "Live in Snowflake", "items": [
+   {"title": "Event stream", "detail": "Stored procedure called by the app every 5 s while it is open: POS transactions, inventory decrement, zone sensors with alerts.", "objects": ["SP_STREAM_RETAIL_EVENTS", "LIVE_TRANSACTIONS", "LIVE_ZONE_SENSORS"]},
+   {"title": "Current state", "detail": "Inventory position per store × SKU and the digital-twin floor plan.", "objects": ["INVENTORY", "STORE_ZONES", "V_INVENTORY_STATUS"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "Demand forecast", "detail": "SNOWFLAKE.ML.FORECAST, 32 series (region × category) with holiday, promo, weekend and temperature features; 60-day backtest WAPE 2–9%.", "objects": ["RETAIL_DEMAND_MODEL", "FORECAST_RESULTS", "FORECAST_BACKTEST"]},
+   {"title": "Replenishment plan", "detail": "Forecast allocated to store × SKU → days to stock-out, recommended order, URGENT/SOON/OK.", "objects": ["REPLENISHMENT_PLAN"]},
+   {"title": "Governed semantics + agent", "detail": "Semantic view over sales, stock, forecast and plan; Cortex Agent with Cortex Analyst + charts.", "objects": ["RETAIL_SV", "RETAIL_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Next.js on Snowflake App Runtime", "detail": "Command Center, Sales, Stock, Forecast Lab, Digital Twin, CoWork popup + page. Owner's-rights queries, EN/TR.", "objects": ["DEMO.RETAIL.RETAIL_DEMO_APP"]},
+   {"title": "Write-back", "detail": "Approve purchase orders from the Stock page.", "objects": ["PURCHASE_ORDERS"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Command Center", "proves": "Live revenue rolling in from 20 stores, last-year comparison with holiday markers, store map sized by revenue and coloured by growth.", "feature": "App-driven streaming · Snowflake App Runtime"},
+  {"page": "Digital Twin", "proves": "A store mirrored from sensors: shelf fill, shoppers, cooler temperature, checkout queues, alerts, 30-minute replay, restock list per zone.", "feature": "Real-time state on one platform"},
+  {"page": "Stock", "proves": "Revenue at risk from thin shelves; forecast-driven replenishment queue; Approve PO writes to Snowflake.", "feature": "ML output → operational action"},
+  {"page": "Forecast Lab", "proves": "ML forecast with confidence band; pull price, promo, marketing, demand-shock and supplier-delay levers to see revenue, margin, fill rate and stock-out day.", "feature": "SNOWFLAKE.ML.FORECAST · what-if simulation"},
+  {"page": "Sales", "proves": "YoY by month, category mix and margin, promo lift, weekday × hour traffic, top SKUs, store leaderboard — filters live in the URL.", "feature": "Governed analytics"},
+  {"page": "CoWork", "proves": "Ask anything in English or Turkish from any page; see the SQL and the result table.", "feature": "Cortex Agent over a semantic view"}
+ ],
+ "live": {"title": "How the live data works", "intro": "There is no external pipeline to babysit — and nothing runs when nobody is watching.", "bullets": [
+  "While the app is open and LIVE is on, the browser polls /api/live every 5 seconds (paused when the tab is hidden).",
+  "The route fires SP_STREAM_RETAIL_EVENTS (15–35 transactions per tick), throttled to one batch every 4 s however many tabs are open.",
+  "Each batch decrements inventory, occasionally auto-replenishes, and writes one sensor snapshot per store zone with rule-based alerts (cooler > 7 °C, queue ≥ 7, shelf < 30%).",
+  "Live tables are trimmed automatically: 24 h of transactions, 30 min of sensor snapshots."
+ ]},
+ "objects": [
+  {"type": "Table", "name": "DEMO.RETAIL.DAILY_SALES", "purpose": "4.6M rows of store × SKU × day sales, revenue, COGS, margin"},
+  {"type": "View", "name": "DEMO.RETAIL.V_SALES_ENRICHED", "purpose": "Sales joined to stores, products and calendar"},
+  {"type": "View", "name": "DEMO.RETAIL.V_INVENTORY_STATUS", "purpose": "Days of supply, stock status, revenue at risk"},
+  {"type": "Procedure", "name": "DEMO.RETAIL.SP_STREAM_RETAIL_EVENTS", "purpose": "Live POS + sensor generator"},
+  {"type": "ML model", "name": "DEMO.RETAIL.RETAIL_DEMAND_MODEL", "purpose": "Multi-series demand forecast"},
+  {"type": "Table", "name": "DEMO.RETAIL.FORECAST_RESULTS", "purpose": "90-day forecast with 95% interval"},
+  {"type": "Table", "name": "DEMO.RETAIL.REPLENISHMENT_PLAN", "purpose": "Recommended orders and priority"},
+  {"type": "Semantic view", "name": "DEMO.RETAIL.RETAIL_SV", "purpose": "Governed metrics for the agent"},
+  {"type": "Cortex Agent", "name": "DEMO.RETAIL.RETAIL_AGENT", "purpose": "CoWork in the app"},
+  {"type": "App", "name": "DEMO.RETAIL.RETAIL_DEMO_APP", "purpose": "Snow Mart Control Tower"},
+  {"type": "Notebook", "name": "retail/Machine Learning/retail_forecasting.ipynb", "purpose": "EDA → forecast → backtest → replenishment"},
+  {"type": "SQL", "name": "retail/sql/01–07", "purpose": "Rebuild everything from scratch"}
+ ],
+ "script": {
+  "duration": "About 12 minutes. Open the app 5 minutes early so the stream has a few minutes of history.",
+  "prep": [
+   "Open the app, check LIVE is on (lime pill) and the revenue counter is moving.",
+   "Pick the language for the audience with the EN | TR switch.",
+   "Warm up CoWork with one question (first answer takes ~20–30 s).",
+   "Have the notebook retail/Machine Learning/retail_forecasting.ipynb open in a second tab.",
+   "Optional: open DEMO.RETAIL in Snowsight to show the objects during Q&A."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook", "click": "Command Center — point at the giant number and the ticker.", "say": "This is live. Every 5 seconds Snowflake generates sales from 20 stores, web and mobile — and it only runs while this screen is open.", "proof": "Real-time without a separate streaming stack"},
+   {"time": "1:00", "title": "Context", "click": "Revenue vs last year chart, then the store map.", "say": "Same data, history and live: last year's line, holiday spikes, and every store sized by revenue and coloured by growth.", "proof": "One copy of the data for history and live"},
+   {"time": "2:00", "title": "Digital twin", "click": "Click a coral store on the map → Digital Twin. Click a pulsing zone.", "say": "Here is the store mirrored from shelf, cooler and queue sensors. This zone is running low — here is exactly what to restock.", "proof": "Operational twin on governed data"},
+   {"time": "3:30", "title": "Replay", "click": "Drag the 30-minute replay slider, then LIVE.", "say": "Every snapshot is kept, so we can rewind the floor like a DVR.", "proof": "Time-travel on operational data"},
+   {"time": "4:30", "title": "Act", "click": "Stock → Urgent → tick 3 rows → Approve POs.", "say": "Revenue at risk, ranked by the ML forecast. One click raises purchase orders — written straight back into Snowflake.", "proof": "From insight to action, in the app"},
+   {"time": "6:00", "title": "Forecast", "click": "Forecast Lab → Electronics → point at the band and WAPE.", "say": "This is Snowflake ML forecasting, trained in SQL from a notebook, with holidays, promos and weather as drivers.", "proof": "ML where the data lives"},
+   {"time": "7:00", "title": "What-if", "click": "Holiday blitz preset → then Supply shock.", "say": "A 25% blitz adds revenue — but look: lost sales and the stock-out day. Now a port delay pushes it earlier. Decide before it happens.", "proof": "Simulation connects demand and supply"},
+   {"time": "8:30", "title": "CoWork", "click": "Ask CoWork (bottom right) → a suggested question → Show SQL. Switch to TR and ask in Turkish.", "say": "Anyone can ask in plain language — in English or Turkish — and see the governed SQL behind the answer.", "proof": "Trusted AI on a semantic view"},
+   {"time": "10:30", "title": "Under the hood", "click": "Open the notebook / retail/sql in Snowsight.", "say": "Everything you saw — data, stream, model, agent, app — is a handful of SQL files and one notebook, all inside Snowflake.", "proof": "Simplicity and governance"},
+   {"time": "11:30", "title": "Close", "click": "Back to Command Center.", "say": "One platform for data, AI and apps — no data movement, governed end to end.", "proof": "Platform message"}
+  ],
+  "questions": [
+   {"en": "Which regions grew revenue the most in the last 90 days vs the prior 90 days?", "tr": "Son 90 günde önceki 90 güne göre cirosu en çok büyüyen bölgeler hangileri?"},
+   {"en": "What are the top 10 SKUs by revenue at risk from stockouts?", "tr": "Stoksuzluk nedeniyle risk altındaki ciroya göre ilk 10 ürün hangileri?"},
+   {"en": "Show forecast demand for Electronics over the next 30 days by region", "tr": "Önümüzdeki 30 gün için Elektronik talep tahminini bölgelere göre göster"},
+   {"en": "Which URGENT replenishment items should I order from Supplier A?", "tr": "Supplier A’dan hangi ACİL ikmal ürünlerini sipariş etmeliyim?"},
+   {"en": "How did Black Friday perform by category this year vs last year?", "tr": "Black Friday bu yıl geçen yıla göre kategori bazında nasıl performans gösterdi?"},
+   {"en": "Which stores have the highest gross margin % this quarter?", "tr": "Bu çeyrekte brüt kâr oranı en yüksek mağazalar hangileri?"}
+  ],
+  "faq": [
+   {"q": "Is this real streaming?", "a": "The demo generates events with a stored procedure on demand. In production the same tables are fed by Snowpipe Streaming, Kafka or Openflow — the app and analytics do not change."},
+   {"q": "How accurate is the forecast?", "a": "On a 60-day hold-out the WAPE is 2% for Grocery and up to 9% for Electronics. The notebook shows the backtest and feature importance."},
+   {"q": "Can the agent see data it shouldn’t?", "a": "No. It queries through the semantic view with Snowflake RBAC; row access and masking policies apply. The app can also run queries with caller’s rights."},
+   {"q": "Where does the app run?", "a": "On Snowflake App Runtime, inside the account, deployed from the workspace — no external hosting, no data leaves Snowflake."},
+   {"q": "How long did this take to build?", "a": "Hours, not months: synthetic data, the stream, the model, the agent and the app were all built with Cortex Code from a few SQL files and a notebook."},
+   {"q": "What does it cost to run?", "a": "Warehouse time only while the app is open (the stream pauses when nobody watches), plus agent and forecast credits when used."}
+  ],
+  "close": "Snow Mart just went from live store signals to forecast, simulation, action and conversation — on one governed platform, with no data movement. Which of these would you want on your own data first?"
+ },
+ "footer": "Snow Mart is fictional; all data is synthetic. Rebuild from retail/sql/01–07 and the forecasting notebook."
+}

@@ -1,0 +1,124 @@
+{
+ "title": "Snow Shop Product Analytics — Demo Guide",
+ "eyebrow": "Snowflake industry demo · E-commerce product analytics",
+ "subtitle": "One governed copy of web + app clickstream powering funnels, a metric tree, user flows, ML forecasting, write-back operations and the CoWork agent — in a Snowflake App.",
+ "accent": {"light": "#0b7fb3", "dark": "#29b5e8"},
+ "sources": [
+  "Product Analytics/sql/01_schema_and_dimensions.sql",
+  "Product Analytics/sql/02_activity_and_daily_kpis.sql",
+  "Product Analytics/sql/03_events_services_live.sql",
+  "Product Analytics/sql/04_analytic_views.sql",
+  "Product Analytics/sql/05_streaming_procedure.sql",
+  "Product Analytics/sql/06_forecasting_ltv_plans.sql",
+  "Product Analytics/sql/07_semantic_view_and_agent.sql",
+  "Product Analytics/Machine Learning/snow_shop_forecasting.ipynb"
+ ],
+ "facts": [
+  {"k": "App", "v": "Open Snow Shop", "href": "https://snow-shop-apps.sfseeurope-demo-maydogdu-uswest.us-west-2.aws.snowflake.app"},
+  {"k": "Schema", "v": "DEMO.PRODUCT_ANALYTICS"},
+  {"k": "App service", "v": "DEMO.PRODUCT_ANALYTICS.SNOW_SHOP (serverless)"},
+  {"k": "Agent", "v": "SNOW_SHOP_AGENT over SNOW_SHOP_SV"},
+  {"k": "Data", "v": "925K users · 9.0M active user-days · 1.8M clickstream events (287K sessions, last 7 days)"},
+  {"k": "Warehouse", "v": "ADAPTIVE_WH"}
+ ],
+ "layers": [
+  {"name": "Sources", "items": [
+   {"title": "Users and behaviour", "detail": "Signups with market, platform, channel and A/B variant; one row per active day with sessions, carts, checkouts, orders and revenue.", "objects": ["USERS", "USER_ACTIVITY", "USER_SUMMARY"]},
+   {"title": "Daily facts", "detail": "Date × country × platform × channel KPIs, category revenue and margin, paid acquisition spend.", "objects": ["DAILY_KPIS", "CATEGORY_DAILY", "MARKETING_DAILY"]},
+   {"title": "Clickstream", "detail": "Amplitude/Mixpanel-style event export: session_start → search / view_item → add_to_cart → begin_checkout → purchase / checkout_error → session_end.", "objects": ["SHOP_EVENTS"]},
+   {"title": "Reference", "detail": "8 markets, 6 channels, 8 categories with elasticity, calendar with shopping events, campaigns, releases, experiments.", "objects": ["COUNTRIES", "CHANNELS", "CATEGORIES", "CALENDAR", "CAMPAIGNS", "AB_EXPERIMENTS"]}
+  ]},
+  {"name": "Live", "items": [
+   {"title": "App-driven stream", "detail": "SQL procedure called every 5 s only while the app is open: clickstream events plus a health snapshot per service × region with rule-based alerts.", "objects": ["SP_STREAM_SHOP_EVENTS", "LIVE_SHOP_EVENTS", "LIVE_SERVICE_METRICS"]},
+   {"title": "Platform capacity", "detail": "Search, Catalog, Recommendations, Cart, Checkout and Payments per region with RPS capacity and 30 days of hourly load.", "objects": ["PLATFORM_SERVICES", "SERVICE_LOAD_HOURLY"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "Forecasting", "detail": "SNOWFLAKE.ML.FORECAST, 12 series (region × platform) for orders and revenue with weekend, shopping-event and campaign features; 60-day backtest.", "objects": ["SHOP_ORDERS_MODEL", "SHOP_REVENUE_MODEL", "FORECAST_RESULTS", "FORECAST_BACKTEST"]},
+   {"title": "Action plans", "detail": "180-day LTV vs CAC per channel × market → budget plan; forecast peak day vs checkout capacity → scale-up plan.", "objects": ["LTV_PREDICTIONS", "MARKETING_BUDGET_PLAN", "CAPACITY_PLAN"]},
+   {"title": "CoWork", "detail": "Semantic view with 18 tables, relationships, synonyms and metrics; Cortex Agent with text-to-SQL and charts.", "objects": ["SNOW_SHOP_SV", "SNOW_SHOP_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Next.js on Snowflake App Runtime", "detail": "Seven pages, EN | TR, floating Ask CoWork popup, owner's-rights queries with bound parameters, write-back to SHOP_ACTIONS.", "objects": ["SNOW_SHOP", "SHOP_ACTIONS"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Command Center", "proves": "The numbers move: live order revenue, clickstream ticker, checkout service health and alerts, next to 30-day KPIs and the market map.", "feature": "App-driven SQL stream + Snowflake App"},
+  {"page": "Metric Tree", "proves": "Revenue decomposes into Sessions × Conversion × AOV and eight measured inputs; link strength is a real 180-day correlation and A/B winners sit on the input they move.", "feature": "Governed KPIs computed live from one copy of the data"},
+  {"page": "User Flows", "proves": "Real session paths after (or before) any event, split by platform, region or channel; drop-off and checkout-error recovery are visible.", "feature": "Window functions over raw clickstream — no export to a product analytics tool"},
+  {"page": "Analytics", "proves": "Event segmentation, lifecycle and session funnels, retention cohorts, stickiness and A/B tests with significance.", "feature": "Amplitude / Mixpanel-style analysis in SQL"},
+  {"page": "Forecast Lab", "proves": "A 90-day ML forecast with interval, and a what-if on discount, campaigns, push, releases, latency and outages including margin and peak checkout load.", "feature": "SNOWFLAKE.ML.FORECAST trained from a notebook"},
+  {"page": "Operations", "proves": "The forecast and LTV models become actions: approve the checkout capacity plan and the budget plan, launch a campaign — all written back to Snowflake.", "feature": "Write-back from the app to SHOP_ACTIONS"},
+  {"page": "CoWork", "proves": "Anyone can ask in English or Turkish and get the number, the SQL and a chart.", "feature": "Cortex Agent over a semantic view"}
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "History is synthetic but realistic (growth, weekends, Q4, Black Friday / Cyber Monday / 11.11 / Christmas, campaigns, releases, A/B effects). \"Now\" is generated on demand.",
+  "bullets": [
+   "While LIVE is on, the browser POSTs /api/live every 5 seconds; the server throttles to one batch per 4 s across tabs.",
+   "Each batch calls DEMO.PRODUCT_ANALYTICS.SP_STREAM_SHOP_EVENTS(n) fire-and-forget: 40–120 clickstream events and 24 service snapshots (6 services × 4 regions).",
+   "Alerts are computed inside the INSERT: capacity ≥ 90%, checkout/payments error rate ≥ 2.5%, p95 above the service SLO, checkout conversion below baseline.",
+   "Live tables are trimmed automatically (24 h of events, 30 min of service snapshots). Close the tab or pause LIVE and the warehouse stops working."
+  ]
+ },
+ "objects": [
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.USERS", "purpose": "925K users with market, platform, channel, segment, A/B variant and latent propensities"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.USER_ACTIVITY", "purpose": "9.0M user-days: sessions, product views, cart, checkout, orders, revenue, order category"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.USER_SUMMARY", "purpose": "Lifetime per user: D1/D7/D30 retention, first cart / order, repeat buyer, 7/30/90-day revenue"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.DAILY_KPIS", "purpose": "Daily fact by country × platform × channel"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.CATEGORY_DAILY", "purpose": "Orders, revenue and gross margin by category"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.MARKETING_DAILY", "purpose": "Paid acquisition spend, signups, impressions, clicks"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.SHOP_EVENTS", "purpose": "1.8M clickstream events in 287K sessions (last 7 days) for flows and funnels"},
+  {"type": "View", "name": "DEMO.PRODUCT_ANALYTICS.V_FUNNEL / V_SESSION_FUNNEL", "purpose": "Lifecycle funnel (signup → repeat buyer) and session funnel (view → purchase)"},
+  {"type": "View", "name": "DEMO.PRODUCT_ANALYTICS.V_AB_RESULTS", "purpose": "Four experiments with lift, z-score, p-value and verdict"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.RETENTION_CURVE / ENGAGEMENT_DAILY", "purpose": "Cohort triangle and HLL-based DAU / WAU / MAU"},
+  {"type": "Procedure", "name": "DEMO.PRODUCT_ANALYTICS.SP_STREAM_SHOP_EVENTS", "purpose": "Live clickstream + service snapshot generator"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.PLATFORM_SERVICES", "purpose": "Service × region capacity, SLO and nodes (state metric)"},
+  {"type": "ML model", "name": "DEMO.PRODUCT_ANALYTICS.SHOP_ORDERS_MODEL / SHOP_REVENUE_MODEL", "purpose": "SNOWFLAKE.ML.FORECAST models, 12 series"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.FORECAST_RESULTS", "purpose": "90-day orders and revenue forecast with 95% interval"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.CAPACITY_PLAN", "purpose": "Peak-day checkout / payments / cart load vs capacity with extra nodes"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.MARKETING_BUDGET_PLAN", "purpose": "SCALE UP / MAINTAIN / CUT per paid channel × market"},
+  {"type": "Table", "name": "DEMO.PRODUCT_ANALYTICS.SHOP_ACTIONS", "purpose": "Write-back log of every action taken in the app"},
+  {"type": "Semantic view", "name": "DEMO.PRODUCT_ANALYTICS.SNOW_SHOP_SV", "purpose": "Governed business layer for CoWork"},
+  {"type": "Agent", "name": "DEMO.PRODUCT_ANALYTICS.SNOW_SHOP_AGENT", "purpose": "CoWork: Cortex Agent with text-to-SQL and charts"},
+  {"type": "App", "name": "DEMO.PRODUCT_ANALYTICS.SNOW_SHOP", "purpose": "Next.js Snowflake App (serverless), URL prefix snow-shop"}
+ ],
+ "script": {
+  "duration": "About 12 minutes",
+  "prep": [
+   "Open the app 2 minutes before the call so the live counter and service grid have data; keep LIVE on.",
+   "Pick the language for the audience (EN | TR in the header); dark mode reads best on a projector.",
+   "Optional: clear yesterday's demo actions with DELETE FROM DEMO.PRODUCT_ANALYTICS.SHOP_ACTIONS so the Operations log starts empty.",
+   "Have the notebook Product Analytics/Machine Learning/snow_shop_forecasting.ipynb open in a second tab in case someone asks how the model was trained."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook — the live store", "click": "Command Center: point at the revenue counter and the clickstream ticker.", "say": "This number is live: every 5 seconds Snowflake generates shopper events from Web, iOS and Android — and only while this screen is open.", "proof": "Events / min bars, checkout errors in red, service grid refreshing."},
+   {"time": "1:00", "title": "Where we stand", "click": "KPI strip and the 120-day orders chart; hover the Black Friday / Cyber Monday markers.", "say": "Revenue is up versus the prior 30 days; Black Friday was almost 4× a normal day.", "proof": "30-day revenue, orders, conversion, AOV, DAU and D1/D7 retention side by side."},
+   {"time": "2:00", "title": "Which lever moves revenue?", "click": "Metric Tree: click Conversion, then Checkout → Order; look at the A/B card underneath.", "say": "Revenue is sessions × conversion × AOV; the strongest links are measured, not drawn — and One-Page Checkout lifted purchase conversion by about 21%.", "proof": "Correlation badges on each link, platform breakdown, formula and source table in the side panel."},
+   {"time": "3:30", "title": "What do shoppers actually do?", "click": "User Flows: start = add_to_cart, steps after; then switch breakdown to Acquisition channel.", "say": "These are real session paths from raw clickstream: you can see where carts die and how many shoppers recover after a checkout error.", "proof": "Sankey with Drop-off, 'After a checkout error' insight card, top paths list."},
+   {"time": "4:30", "title": "Funnels, cohorts, experiments", "click": "Analytics: session funnel by platform, retention cohort grid, A/B table.", "say": "Everything a product analytics tool does, on one governed copy — no export, no sampling.", "proof": "Step conversion per platform, weekly cohort triangle, four experiments with p-values."},
+   {"time": "6:00", "title": "Forecast and what-if", "click": "Forecast Lab: preset 'Sitewide 25% sale + campaign', then 'Checkout latency incident (+400 ms)'.", "say": "Snowflake ML forecasts the next 90 days; the sale lifts orders but costs margin, and 400 ms of latency quietly removes about 5% of conversion.", "proof": "Outcome panel: revenue, orders, gross margin, contribution, peak checkout load vs baseline."},
+   {"time": "7:30", "title": "Act — write back", "click": "Operations: keep the URGENT rows ticked in the capacity plan → Approve scale-up; apply the budget plan.", "say": "The forecast says Europe and MEA payments run out of headroom on the Christmas peak — one click queues the scale-up in Snowflake with its expected impact.", "proof": "New rows in the Action log (SHOP_ACTIONS) with expected impact in dollars."},
+   {"time": "8:30", "title": "Ask CoWork in English", "click": "Open Ask CoWork (bottom right): 'Which acquisition channel has the best LTV to CAC?' then Show SQL.", "say": "The agent answers from the semantic view, so it uses the same definitions as the app.", "proof": "Answer with numbers (Referral leads), a result table and the generated SQL."},
+   {"time": "9:30", "title": "Ask CoWork in Turkish", "click": "Switch the header to TR and ask: 'Yılbaşı zirvesinden önce hangi ödeme servislerinin ölçeklenmesi gerekiyor?'", "say": "Same agent, same governed data — the whole app and the agent switch language.", "proof": "Turkish answer naming the URGENT services from CAPACITY_PLAN."},
+   {"time": "10:30", "title": "Close", "click": "Back to Command Center.", "say": "One platform: raw clickstream, product analytics, ML, an agent and an app — on one copy of the data, governed and deployed in minutes.", "proof": "Everything shown lives in DEMO.PRODUCT_ANALYTICS."}
+  ],
+  "questions": [
+   {"en": "What drove revenue in the last 30 days: traffic, conversion or AOV?", "tr": "Son 30 günde geliri ne sürükledi: trafik, dönüşüm mü yoksa sepet tutarı mı?"},
+   {"en": "Which acquisition channel has the best LTV to CAC?", "tr": "Hangi edinim kanalının LTV/CAC oranı en iyi?"},
+   {"en": "Which A/B tests have a significant winner and what was the lift?", "tr": "Hangi A/B testlerinin anlamlı bir kazananı var ve artış ne kadar?"},
+   {"en": "Where do sessions drop off between product view and purchase?", "tr": "Oturumlar ürün görüntüleme ile satın alma arasında nerede düşüyor?"},
+   {"en": "Which checkout services need scaling before the Christmas peak?", "tr": "Yılbaşı zirvesinden önce hangi ödeme servislerinin ölçeklenmesi gerekiyor?", "note": "Pairs with the Operations write-back step: approve the plan after the answer."},
+   {"en": "Forecast orders for the next 30 days by region", "tr": "Önümüzdeki 30 gün için bölgeye göre sipariş tahmini"}
+  ],
+  "faq": [
+   {"q": "Is this real-time data?", "a": "History is synthetic but modelled on real e-commerce patterns. The live layer is generated by a SQL procedure every 5 seconds while the app is open; in production the same tables would be fed by Snowpipe Streaming or Openflow from the web and app SDKs."},
+   {"q": "How accurate is the forecast?", "a": "The 60-day backtest gives a WAPE of about 20% on the 12 region × platform series (19.5% on the daily total). Small series such as MEA iOS are the noisiest; the Forecast Lab shows the backtest in the subtitle."},
+   {"q": "Who can see what?", "a": "The app queries with owner's rights through a service role; access to the app is granted with GRANT SERVICE ROLE … ALL_ENDPOINTS_USAGE. CoWork answers only from the semantic view, and standard Snowflake RBAC, masking and row access policies apply to every table underneath."},
+   {"q": "Where does the app run?", "a": "Inside Snowflake as a Snowflake App (Application Service, serverless compute). No data leaves the account; the agent and the ML models run in Snowflake too."},
+   {"q": "What does it cost?", "a": "Serverless app compute while it is used, warehouse time for queries (most pages respond in 1–3 s on ADAPTIVE_WH), the stream only while someone watches, and Cortex Agent tokens per question."},
+   {"q": "Can we replace Amplitude / Mixpanel?", "a": "The funnels, cohorts, flows and metric tree here run directly on the raw event table with SQL. Many teams keep their SDK for collection and land the events in Snowflake, so product, marketing and finance use one copy."}
+  ],
+  "close": "Snow Shop shows the full loop on one governed copy of the data: collect clickstream, understand it with funnels, flows and a metric tree, predict with Snowflake ML, act with write-back, and let anyone ask CoWork — all in a Snowflake App."
+ },
+ "footer": "Snow Shop is fictional; all data is synthetic. Built on DEMO.PRODUCT_ANALYTICS in account GQA54040."
+}

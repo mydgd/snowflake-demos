@@ -9,7 +9,7 @@
   "airline/sql/07_semantic_view_and_agent.sql", "airline/Machine Learning/falcon_forecasting.ipynb", "airline/falcon-demo-app"
  ],
  "facts": [
-  {"k": "App", "v": "Open Falcon Airways Ops Center", "href": "https://b4bmasx3-sfseeurope-demo-maydogdu-uswest.snowflakecomputing.app"},
+  {"k": "App", "v": "Open Falcon Airways Ops Center"},
   {"k": "Schema", "v": "DEMO.AIRLINE"},
   {"k": "Agent (CoWork)", "v": "DEMO.AIRLINE.FALCON_AGENT"},
   {"k": "Data", "v": "DXB hub + 30 destinations · 73 daily departures · 95K route×cabin×day rows (2024 → yesterday)"},

@@ -1,0 +1,1460 @@
+{
+  "version": 2,
+  "title": "Snow Studios — Mobile Gaming Dashboard",
+  "tabs": [
+    {
+      "tab_id": "overview",
+      "title": "Players & Revenue",
+      "tiles": [
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Revenue — IAP + Ads (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-installs",
+          "type": "chart",
+          "title": "Installs (28d)",
+          "datasources": [
+            "ds-kpi-installs"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-arpdau",
+          "type": "chart",
+          "title": "ARPDAU (28d)",
+          "datasources": [
+            "ds-kpi-arpdau"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 3,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-payer-rate",
+          "type": "chart",
+          "title": "Payer Rate (28d)",
+          "datasources": [
+            "ds-kpi-payer-rate"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 2,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "dau-trend",
+          "type": "chart",
+          "title": "Daily Active Users by Title (last 180d)",
+          "datasources": [
+            "ds-dau-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "DAY",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "DAU",
+                "type": "quantitative",
+                "title": "DAU"
+              },
+              "color": {
+                "field": "TITLE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-mix",
+          "type": "chart",
+          "title": "Revenue Mix — IAP vs Ads (last 90d)",
+          "datasources": [
+            "ds-revenue-mix"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "REVENUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "SOURCE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-by-region",
+          "type": "chart",
+          "title": "Monthly Revenue by Region",
+          "datasources": [
+            "ds-revenue-by-region"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "temporal",
+                "timeUnit": "yearmonth",
+                "title": null
+              },
+              "y": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue (USD)"
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "title-scorecard",
+          "type": "table",
+          "title": "Title Scorecard (last 28d)",
+          "datasources": [
+            "ds-title-scorecard"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "TITLE"
+              },
+              {
+                "field": "GENRE"
+              },
+              {
+                "field": "AVG_DAU",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "INSTALLS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "REVENUE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "ARPDAU",
+                "format": {
+                  "number": {
+                    "precision": 3,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "PAYER_RATE",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 2
+                  }
+                }
+              },
+              {
+                "field": "SESSION_MIN",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "REVENUE",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "ua-retention",
+      "title": "UA, Retention & Experiments",
+      "tiles": [
+        {
+          "tile_id": "kpi-ua-spend",
+          "title": "UA Spend (28d)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-ua-spend"
+          ]
+        },
+        {
+          "tile_id": "kpi-cpi",
+          "title": "Cost per Install (28d)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "currency",
+                  "decimals": 2,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-cpi"
+          ]
+        },
+        {
+          "tile_id": "kpi-ctr",
+          "title": "Ad CTR (28d)",
+          "type": "chart",
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 2,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-kpi-ctr"
+          ]
+        },
+        {
+          "tile_id": "roas-by-network",
+          "title": "Predicted D180 ROAS by UA Network",
+          "type": "chart",
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "y": {
+                "field": "NETWORK",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "x": {
+                "field": "ROAS_D180",
+                "type": "quantitative",
+                "title": "Predicted ROAS D180 (x)",
+                "axis": {
+                  "format": ".1f"
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.ROAS_D180 >= 1",
+                  "value": "#29B5E8"
+                },
+                "value": "#D45B90"
+              }
+            }
+          },
+          "datasources": [
+            "ds-roas-by-network"
+          ]
+        },
+        {
+          "tile_id": "retention-curves",
+          "title": "Cohort Retention — D1 / D7 / D30 by Install Week",
+          "type": "chart",
+          "spec": {
+            "transform": [
+              {
+                "fold": [
+                  "D1",
+                  "D7",
+                  "D30"
+                ],
+                "as": [
+                  "RETENTION_DAY",
+                  "RATE"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "COHORT_WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "RATE",
+                "type": "quantitative",
+                "title": "Retention",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "color": {
+                "field": "RETENTION_DAY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "D1",
+                    "D7",
+                    "D30"
+                  ],
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36"
+                  ]
+                }
+              }
+            }
+          },
+          "datasources": [
+            "ds-retention-curves"
+          ]
+        },
+        {
+          "tile_id": "spend-by-network",
+          "title": "UA Spend vs Paid Installs by Network (last 90d)",
+          "type": "chart",
+          "spec": {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "opacity": 0.85
+            },
+            "encoding": {
+              "x": {
+                "field": "SPEND",
+                "type": "quantitative",
+                "title": "Spend (USD)"
+              },
+              "y": {
+                "field": "INSTALLS",
+                "type": "quantitative",
+                "title": "Paid installs"
+              },
+              "size": {
+                "field": "CPI",
+                "type": "quantitative",
+                "title": "CPI"
+              },
+              "color": {
+                "field": "NETWORK",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "NETWORK"
+                },
+                {
+                  "field": "SPEND",
+                  "format": ",.0f"
+                },
+                {
+                  "field": "INSTALLS",
+                  "format": ",.0f"
+                },
+                {
+                  "field": "CPI",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          "datasources": [
+            "ds-spend-by-network"
+          ]
+        },
+        {
+          "tile_id": "ab-tests",
+          "title": "A/B Experiments",
+          "type": "table",
+          "spec": {
+            "columns": [
+              {
+                "field": "EXPERIMENT",
+                "label": "EXPERIMENT"
+              },
+              {
+                "field": "TITLE",
+                "label": "TITLE"
+              },
+              {
+                "field": "VARIANT",
+                "label": "VARIANT"
+              },
+              {
+                "field": "PRIMARY_METRIC",
+                "label": "PRIMARY_METRIC"
+              },
+              {
+                "field": "LIFT",
+                "label": "LIFT",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "P_VALUE",
+                "label": "P_VALUE",
+                "format": {
+                  "number": {
+                    "precision": 3,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "VERDICT",
+                "label": "VERDICT"
+              },
+              {
+                "field": "STATUS",
+                "label": "STATUS"
+              }
+            ]
+          },
+          "datasources": [
+            "ds-ab-tests"
+          ]
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & UA Plan",
+      "tiles": [
+        {
+          "tile_id": "revenue-forecast",
+          "type": "chart",
+          "title": "Daily Revenue — Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-revenue-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Revenue (USD)"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Revenue (USD)"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actual daily revenue for the last 120 days and the Snowflake ML forecast (sum of region × title series) with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "forecast-by-title",
+          "type": "chart",
+          "title": "Forecast Revenue by Title & Region (next 90d)",
+          "datasources": [
+            "ds-forecast-by-title"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "FORECAST_REVENUE",
+                "type": "quantitative",
+                "title": "Forecast revenue (USD)"
+              },
+              "y": {
+                "field": "TITLE",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "ua-plan",
+          "type": "table",
+          "title": "UA Budget Plan — Recommended Daily Spend",
+          "datasources": [
+            "ds-ua-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "CAMPAIGN"
+              },
+              {
+                "field": "NETWORK"
+              },
+              {
+                "field": "TITLE"
+              },
+              {
+                "field": "CURRENT_SPEND",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "RECOMMENDED_SPEND",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              },
+              {
+                "field": "PRED_ROAS_D180",
+                "format": {
+                  "number": {
+                    "precision": 2,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "RECOMMENDATION"
+              }
+            ],
+            "sort": [
+              {
+                "field": "PRED_ROAS_D180",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "overview": {
+      "positions": {
+        "kpi-revenue": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-installs": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-arpdau": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-payer-rate": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "dau-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "revenue-mix": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "revenue-by-region": {
+          "x": 0,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        },
+        "title-scorecard": {
+          "x": 6,
+          "y": 6,
+          "w": 6,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "ua-retention": {
+      "positions": {
+        "kpi-ua-spend": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "kpi-cpi": {
+          "x": 4,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "kpi-ctr": {
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 2
+        },
+        "roas-by-network": {
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 4
+        },
+        "retention-curves": {
+          "x": 0,
+          "y": 2,
+          "w": 9,
+          "h": 4
+        },
+        "spend-by-network": {
+          "x": 0,
+          "y": 6,
+          "w": 5,
+          "h": 4
+        },
+        "ab-tests": {
+          "x": 5,
+          "y": 6,
+          "w": 7,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "revenue-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "forecast-by-title": {
+          "x": 0,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "ua-plan": {
+          "x": 5,
+          "y": 4,
+          "w": 7,
+          "h": 4
+        }
+      }
+    }
+  },
+  "datasources": {
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(kpi_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', kpi_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND kpi_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', kpi_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND kpi_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-installs": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(kpi_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', kpi_date)::DATE AS BUCKET,\n        AGG(total_installs) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND kpi_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', kpi_date)\n),\ncur AS (\n    SELECT AGG(total_installs) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_installs) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND kpi_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-arpdau": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(kpi_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', kpi_date)::DATE AS BUCKET,\n        AGG(arpdau) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND kpi_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', kpi_date)\n),\ncur AS (\n    SELECT AGG(arpdau) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(arpdau) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND kpi_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-payer-rate": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(kpi_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', kpi_date)::DATE AS BUCKET,\n        AGG(payer_rate) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND kpi_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', kpi_date)\n),\ncur AS (\n    SELECT AGG(payer_rate) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(payer_rate) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND kpi_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-dau-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "TITLE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DAU",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    kpi_date::DATE AS DAY,\n    title_name AS TITLE,\n    AGG(total_dau) AS DAU\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nWHERE\n    kpi_date > DATEADD(day, -180, (SELECT MAX(kpi_date) FROM DEMO.MOBILE_GAMING.GAMING_SV))\nGROUP BY\n    kpi_date,\n    title_name\nORDER BY\n    DAY"
+    },
+    "ds-revenue-mix": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SOURCE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH r AS (\n    SELECT\n        AGG(iap_revenue) AS IAP,\n        AGG(ad_revenue) AS ADS\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -90, (SELECT MAX(kpi_date) FROM DEMO.MOBILE_GAMING.GAMING_SV))\n)\nSELECT 'In-App Purchases' AS SOURCE, IAP AS REVENUE FROM r\nUNION ALL\nSELECT 'Ads' AS SOURCE, ADS AS REVENUE FROM r"
+    },
+    "ds-revenue-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    kpi_month::DATE AS MONTH,\n    region AS REGION,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nWHERE\n    kpi_date >= DATEADD(month, -12, DATE_TRUNC('month', (SELECT MAX(kpi_date) FROM DEMO.MOBILE_GAMING.GAMING_SV)))\nGROUP BY\n    kpi_month,\n    region\nORDER BY\n    MONTH"
+    },
+    "ds-title-scorecard": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "TITLE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "GENRE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "AVG_DAU",
+          "type": "NUMBER"
+        },
+        {
+          "name": "INSTALLS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "REVENUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ARPDAU",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PAYER_RATE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "SESSION_MIN",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    title_name AS TITLE,\n    genre AS GENRE,\n    AGG(total_dau) / 28 AS AVG_DAU,\n    AGG(total_installs) AS INSTALLS,\n    AGG(total_revenue) AS REVENUE,\n    AGG(arpdau) AS ARPDAU,\n    AGG(payer_rate) AS PAYER_RATE,\n    AGG(avg_session_min) AS SESSION_MIN\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nWHERE\n    kpi_date > DATEADD(day, -28, (SELECT MAX(kpi_date) FROM DEMO.MOBILE_GAMING.GAMING_SV))\nGROUP BY\n    title_name,\n    genre\nORDER BY\n    REVENUE DESC"
+    },
+    "ds-kpi-ua-spend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ua_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ua_date)::DATE AS BUCKET,\n        AGG(total_spend) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ua_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ua_date)\n),\ncur AS (\n    SELECT AGG(total_spend) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_spend) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ua_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-cpi": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ua_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ua_date)::DATE AS BUCKET,\n        AGG(cpi) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ua_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ua_date)\n),\ncur AS (\n    SELECT AGG(cpi) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(cpi) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ua_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-ctr": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(ua_date)::DATE AS M FROM DEMO.MOBILE_GAMING.GAMING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', ua_date)::DATE AS BUCKET,\n        AGG(ctr) AS VAL\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND ua_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', ua_date)\n),\ncur AS (\n    SELECT AGG(ctr) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(ctr) AS V FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        ua_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND ua_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-roas-by-network": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "NETWORK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ROAS_D180",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    ltv_network AS NETWORK,\n    AGG(avg_predicted_roas_d180) AS ROAS_D180\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nGROUP BY\n    ltv_network"
+    },
+    "ds-retention-curves": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "COHORT_WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "D1",
+          "type": "NUMBER"
+        },
+        {
+          "name": "D7",
+          "type": "NUMBER"
+        },
+        {
+          "name": "D30",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    cohort_week::DATE AS COHORT_WEEK,\n    AGG(avg_d1_retention) AS D1,\n    AGG(avg_d7_retention) AS D7,\n    AGG(avg_d30_retention) AS D30\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nGROUP BY\n    cohort_week\nORDER BY\n    COHORT_WEEK"
+    },
+    "ds-spend-by-network": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "NETWORK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SPEND",
+          "type": "FLOAT"
+        },
+        {
+          "name": "INSTALLS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CPI",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    network_name AS NETWORK,\n    AGG(total_spend) AS SPEND,\n    AGG(paid_installs) AS INSTALLS,\n    AGG(cpi) AS CPI\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nWHERE\n    ua_date > DATEADD(day, -90, (SELECT MAX(ua_date) FROM DEMO.MOBILE_GAMING.GAMING_SV))\nGROUP BY\n    network_name"
+    },
+    "ds-ab-tests": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "EXPERIMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TITLE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VARIANT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PRIMARY_METRIC",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LIFT",
+          "type": "NUMBER"
+        },
+        {
+          "name": "P_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "VERDICT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT\n    experiment_name AS EXPERIMENT,\n    ab_title AS TITLE,\n    variant AS VARIANT,\n    primary_metric AS PRIMARY_METRIC,\n    primary_lift AS LIFT,\n    p_value AS P_VALUE,\n    verdict AS VERDICT,\n    ab_status AS STATUS\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nORDER BY\n    EXPERIMENT,\n    VARIANT"
+    },
+    "ds-revenue-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        kpi_date::DATE AS DAY,\n        AGG(total_revenue) AS VALUE\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    WHERE\n        kpi_date > DATEADD(day, -120, (SELECT MAX(kpi_date) FROM DEMO.MOBILE_GAMING.GAMING_SV))\n    GROUP BY\n        kpi_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_revenue) AS VALUE,\n        SUM(revenue_lower) AS LOWER,\n        SUM(revenue_upper) AS UPPER\n    FROM DEMO.MOBILE_GAMING.GAMING_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-forecast-by-title": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "TITLE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_REVENUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    fc_title AS TITLE,\n    fc_region AS REGION,\n    AGG(total_forecast_revenue) AS FORECAST_REVENUE\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nGROUP BY\n    fc_title,\n    fc_region"
+    },
+    "ds-ua-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CAMPAIGN",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "NETWORK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TITLE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CURRENT_SPEND",
+          "type": "FLOAT"
+        },
+        {
+          "name": "RECOMMENDED_SPEND",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRED_ROAS_D180",
+          "type": "FLOAT"
+        },
+        {
+          "name": "RECOMMENDATION",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT\n    plan_campaign AS CAMPAIGN,\n    plan_network AS NETWORK,\n    plan_title AS TITLE,\n    current_daily_spend_usd AS CURRENT_SPEND,\n    recommended_daily_spend_usd AS RECOMMENDED_SPEND,\n    plan_roas AS PRED_ROAS_D180,\n    recommendation AS RECOMMENDATION\nFROM DEMO.MOBILE_GAMING.GAMING_SV\nORDER BY\n    PRED_ROAS_D180 DESC"
+    }
+  }
+}

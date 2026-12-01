@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* dark: utilities follow the .dark class set by components/theme-provider.tsx */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Snow Shop Product Analytics — commerce palette: Snowflake blue brand, mint signal for orders, slate light mode,
+ * graphite #0e1116 dark surfaces, blue for flow, rose for risk.
+ */
+@layer base {
+  :root {
+    --brand-primary: #29b5e8;
+    --brand-primary-foreground: #ffffff;
+
+    --background: #f6f5f3;
+    --foreground: #15171c;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --popover: #ffffff;
+    --popover-foreground: #0f172a;
+    --primary: var(--brand-primary);
+    --primary-foreground: var(--brand-primary-foreground);
+    --secondary: #f1f5f9;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --accent: #f1f5f9;
+    --accent-foreground: #0f172a;
+    --destructive: #e11d48;
+    --destructive-foreground: #ffffff;
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: var(--brand-primary);
+    --radius: 0.625rem;
+
+    --success: #059669;
+    --warning: #d97706;
+    --risk: #e11d48;
+    --flow: #3b82f6;
+    --panel: #0e1116;
+    --panel-foreground: #ffffff;
+    --signal: #0fa37f;
+    --highlight: #d9730d;
+
+    --chart-1: #29b5e8;
+    --chart-2: #8b5cf6;
+    --chart-3: #eab308;
+    --chart-4: #10b981;
+    --chart-5: #e11d48;
+    --chart-grid: #e2e8f0;
+    --chart-axis: #64748b;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-risk: var(--risk);
+  --color-flow: var(--flow);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-signal: var(--signal);
+  --color-highlight: var(--highlight);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Manrope Variable", ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  .dark {
+    --brand-primary: #29b5e8;
+    --brand-primary-foreground: #ffffff;
+    --background: #040d1f;
+    --foreground: #f4f4f5;
+    --card: #08183a;
+    --card-foreground: #f4f4f5;
+    --popover: #0b1d44;
+    --popover-foreground: #f4f4f5;
+    --secondary: #0e2350;
+    --secondary-foreground: #f4f4f5;
+    --muted: #0e2350;
+    --muted-foreground: #8fa6c8;
+    --accent: #12295c;
+    --accent-foreground: #f4f4f5;
+    --border: #1d4f86;
+    --input: #1d4f86;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --risk: #fb7185;
+    --flow: #5fd3ff;
+    --panel: #061431;
+    --panel-foreground: #f4f4f5;
+    --chart-1: #29b5e8;
+    --chart-2: #a78bfa;
+    --chart-3: #facc15;
+    --chart-4: #34d399;
+    --chart-5: #fb7185;
+    --chart-grid: #132c5a;
+    --chart-axis: #8fa6c8;
+    --signal: #2ee6b0;
+    --highlight: #ff9f36;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .bg-dotgrid {
+    background-image: radial-gradient(color-mix(in oklab, var(--panel-foreground) 14%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .pulse-dot { animation: pulse-dot 1.6s ease-out infinite; }
+  .flash-in { animation: flash-in 0.9s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .rise, .pulse-dot, .flash-in { animation: none; }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--signal) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@keyframes flash-in {
+  from { background: color-mix(in oklab, var(--signal) 22%, transparent); }
+  to { background: transparent; }
+}
+
+@keyframes flow-dash { to { stroke-dashoffset: -20; } }
+.flow-dash { animation: flow-dash 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .flow-dash { animation: none; } }
+
+@layer components {
+  .page-bg { background-image: radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--brand-primary) 7%, transparent), transparent 70%); }
+}
+
+/* Borusan-style premium surfaces: soft glass cards, brand glow, dark hero banner */
+@layer components {
+  .glass {
+    background: color-mix(in oklab, var(--card) 82%, transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 30px -12px rgba(0,0,0,0.35);
+  }
+  .glow-brand {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand-primary) 45%, transparent),
+      0 12px 40px -12px color-mix(in oklab, var(--brand-primary) 55%, transparent);
+  }
+  .hero-gradient {
+    background: #0e1a33;
+    color: #f4f4f5;
+  }
+}
+
+/* Dark theme in the Snowflake "AI Data Cloud" style: flat deep navy, solid navy cards, cyan hairline borders. */
+@layer components {
+  .dark body { background: var(--background); }
+  .dark .glass {
+    background: var(--card);
+    border: 1px solid color-mix(in oklab, #29b5e8 32%, transparent);
+    box-shadow: none;
+  }
+  .dark .hero-gradient { background: #071634; border-color: rgba(41,181,232,0.4); }
+  .dark .bg-panel { border: 1px solid rgba(41,181,232,0.3); }
+  .dark h1, .dark h2 { color: #ffffff; }
+}

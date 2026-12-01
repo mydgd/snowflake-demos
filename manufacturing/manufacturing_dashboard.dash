@@ -1,0 +1,1354 @@
+{
+  "version": 2,
+  "title": "Snow Factory \u2014 Production, Machine Health & Planning Dashboard",
+  "datasources": {
+    "ds-kpi-oee": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(prod_date)::DATE AS M FROM DEMO.MANUFACTURING.MFG_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', prod_date)::DATE AS BUCKET,\n        AGG(oee) AS VAL\n    FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND prod_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', prod_date)\n),\ncur AS (\n    SELECT AGG(oee) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(oee) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND prod_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-good-qty": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(prod_date)::DATE AS M FROM DEMO.MANUFACTURING.MFG_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', prod_date)::DATE AS BUCKET,\n        AGG(total_good_qty) AS VAL\n    FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND prod_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', prod_date)\n),\ncur AS (\n    SELECT AGG(total_good_qty) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_good_qty) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND prod_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-scrap-rate": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(prod_date)::DATE AS M FROM DEMO.MANUFACTURING.MFG_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', prod_date)::DATE AS BUCKET,\n        AGG(scrap_rate) AS VAL\n    FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND prod_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', prod_date)\n),\ncur AS (\n    SELECT AGG(scrap_rate) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(scrap_rate) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND prod_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-downtime": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(prod_date)::DATE AS M FROM DEMO.MANUFACTURING.MFG_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', prod_date)::DATE AS BUCKET,\n        AGG(total_downtime_hours) AS VAL\n    FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND prod_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', prod_date)\n),\ncur AS (\n    SELECT AGG(total_downtime_hours) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_downtime_hours) AS V FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND prod_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-oee-components": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "AVAILABILITY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PERFORMANCE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "QUALITY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "OEE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    prod_week::DATE AS WEEK,\n    AGG(availability) AS AVAILABILITY,\n    AGG(performance) AS PERFORMANCE,\n    AGG(quality_rate) AS QUALITY,\n    AGG(oee) AS OEE\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    prod_date >= DATEADD(week, -26, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\n    AND prod_week < DATE_TRUNC('week', (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    prod_week\nORDER BY\n    WEEK"
+    },
+    "ds-output-by-family": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRODUCT_FAMILY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OUTPUT_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    product_family AS PRODUCT_FAMILY,\n    AGG(total_output_value) AS OUTPUT_VALUE\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    prod_date > DATEADD(day, -90, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    product_family"
+    },
+    "ds-oee-by-line": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OEE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    line_name AS LINE,\n    AGG(oee) AS OEE\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    prod_date > DATEADD(day, -28, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    line_name"
+    },
+    "ds-downtime-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DOWNTIME_HOURS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    prod_week::DATE AS WEEK,\n    line_name AS LINE,\n    AGG(total_downtime_hours) AS DOWNTIME_HOURS\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    prod_date >= DATEADD(week, -12, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\n    AND prod_week < DATE_TRUNC('week', (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    prod_week,\n    line_name"
+    },
+    "ds-plant-lines": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PLANT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LINE_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "GOOD_QTY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PLAN_ATTAINMENT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "OEE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "SCRAP_RATE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "SCRAP_COST",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    plant_name AS PLANT,\n    line_name AS LINE,\n    line_type AS LINE_TYPE,\n    AGG(total_good_qty) AS GOOD_QTY,\n    AGG(plan_attainment) AS PLAN_ATTAINMENT,\n    AGG(oee) AS OEE,\n    AGG(scrap_rate) AS SCRAP_RATE,\n    AGG(total_scrap_cost) AS SCRAP_COST\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    prod_date > DATEADD(day, -28, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    plant_name,\n    line_name,\n    line_type\nORDER BY\n    OEE ASC"
+    },
+    "ds-risk-level": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "RISK_BAND",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "MACHINES",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    ml_risk_band AS RISK_BAND,\n    COUNT(DISTINCT equnr) AS MACHINES\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    ml_risk_band IS NOT NULL\nGROUP BY\n    ml_risk_band"
+    },
+    "ds-health-by-machine": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MACHINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FAILURE_PROB",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    equipment_name AS MACHINE,\n    AGG(avg_failure_prob) AS FAILURE_PROB\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    equipment_name IS NOT NULL\nGROUP BY\n    equipment_name\nORDER BY\n    FAILURE_PROB DESC\nLIMIT 15"
+    },
+    "ds-defect-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "REJECT_RATE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "REJECTED_LOTS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    DATE_TRUNC('week', inspection_date)::DATE AS WEEK,\n    AGG(rejected_lots) / NULLIF(AGG(inspection_lots), 0) AS REJECT_RATE,\n    AGG(rejected_lots) AS REJECTED_LOTS\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    inspection_date < DATE_TRUNC('week', (SELECT MAX(inspection_date) FROM DEMO.MANUFACTURING.MFG_SV))\nGROUP BY\n    DATE_TRUNC('week', inspection_date)\nORDER BY\n    WEEK"
+    },
+    "ds-raw-stock": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "STOCK_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STOCK_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    stock_status AS STOCK_STATUS,\n    AGG(total_stock_value) AS STOCK_VALUE\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    stock_status IS NOT NULL\nGROUP BY\n    stock_status"
+    },
+    "ds-ml-predictions": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MACHINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ML_RISK",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FAILURE_PROB_7D",
+          "type": "FLOAT"
+        },
+        {
+          "name": "DAYS_TO_FAILURE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "TOP_DRIVER",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ACTION",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT\n    equipment_name AS MACHINE,\n    equipment_type AS TYPE,\n    ml_risk_band AS ML_RISK,\n    ml_failure_prob AS FAILURE_PROB_7D,\n    est_days_to_failure AS DAYS_TO_FAILURE,\n    driver_1 AS TOP_DRIVER,\n    recommended_action AS ACTION\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    ml_failure_prob IS NOT NULL\nORDER BY\n    FAILURE_PROB_7D DESC\nLIMIT 50"
+    },
+    "ds-output-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        prod_date::DATE AS DAY,\n        AGG(total_good_qty) AS VALUE\n    FROM DEMO.MANUFACTURING.MFG_SV\n    WHERE\n        prod_date > DATEADD(day, -120, (SELECT MAX(prod_date) FROM DEMO.MANUFACTURING.MFG_SV))\n    GROUP BY\n        prod_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_qty) AS VALUE,\n        SUM(lower_bound) AS LOWER,\n        SUM(upper_bound) AS UPPER\n    FROM DEMO.MANUFACTURING.MFG_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-capacity-gap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CAPACITY_GAP",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    line_name AS LINE,\n    AGG(total_capacity_gap) AS CAPACITY_GAP\nFROM DEMO.MANUFACTURING.MFG_SV\nGROUP BY\n    line_name"
+    },
+    "ds-action-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ACTION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_30D",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CAPACITY_30D",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UTILIZATION",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXTRA_SHIFTS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "WORST_MACHINE",
+          "type": "VARCHAR"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    line_name AS LINE,\n    plan_action AS ACTION,\n    forecast_30d AS FORECAST_30D,\n    capacity_30d AS CAPACITY_30D,\n    utilization_f AS UTILIZATION,\n    extra_shifts AS EXTRA_SHIFTS,\n    worst_machine AS WORST_MACHINE\nFROM DEMO.MANUFACTURING.MFG_SV\nWHERE\n    priority IS NOT NULL\nORDER BY\n    UTILIZATION DESC"
+    }
+  },
+  "layout": {
+    "production": {
+      "positions": {
+        "kpi-oee": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-good-qty": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-scrap-rate": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-downtime": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "oee-components": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "output-by-family": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "oee-by-line": {
+          "x": 0,
+          "y": 6,
+          "w": 5,
+          "h": 4
+        },
+        "downtime-heatmap": {
+          "x": 5,
+          "y": 6,
+          "w": 7,
+          "h": 4
+        },
+        "plant-lines": {
+          "x": 0,
+          "y": 10,
+          "w": 12,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "machine-health": {
+      "positions": {
+        "risk-level": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "health-by-machine": {
+          "x": 4,
+          "y": 0,
+          "w": 8,
+          "h": 4
+        },
+        "defect-trend": {
+          "x": 0,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "raw-stock": {
+          "x": 6,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "ml-predictions": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "output-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "capacity-gap": {
+          "x": 0,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "action-plan": {
+          "x": 5,
+          "y": 4,
+          "w": 7,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "production",
+      "title": "Production",
+      "tiles": [
+        {
+          "tile_id": "kpi-oee",
+          "type": "chart",
+          "title": "OEE (28d)",
+          "datasources": [
+            "ds-kpi-oee"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-good-qty",
+          "type": "chart",
+          "title": "Good Quantity (28d)",
+          "datasources": [
+            "ds-kpi-good-qty"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": " units"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-scrap-rate",
+          "type": "chart",
+          "title": "Scrap Rate (28d)",
+          "datasources": [
+            "ds-kpi-scrap-rate"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 2,
+                  "abbreviate": false,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-downtime",
+          "type": "chart",
+          "title": "Downtime (28d)",
+          "datasources": [
+            "ds-kpi-downtime"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": " h"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "oee-components",
+          "type": "chart",
+          "title": "Weekly OEE Components (last 26 weeks)",
+          "datasources": [
+            "ds-oee-components"
+          ],
+          "spec": {
+            "transform": [
+              {
+                "fold": [
+                  "OEE",
+                  "AVAILABILITY",
+                  "PERFORMANCE",
+                  "QUALITY"
+                ],
+                "as": [
+                  "COMPONENT",
+                  "RATE"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "RATE",
+                "type": "quantitative",
+                "title": null,
+                "axis": {
+                  "format": ".0%"
+                },
+                "scale": {
+                  "zero": false
+                }
+              },
+              "color": {
+                "field": "COMPONENT",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "OEE",
+                    "AVAILABILITY",
+                    "PERFORMANCE",
+                    "QUALITY"
+                  ],
+                  "range": [
+                    "#11567F",
+                    "#29B5E8",
+                    "#FF9F36",
+                    "#7D44CF"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "output-by-family",
+          "type": "chart",
+          "title": "Output Value by Product Family (last 90d)",
+          "datasources": [
+            "ds-output-by-family"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "OUTPUT_VALUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "PRODUCT_FAMILY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "oee-by-line",
+          "type": "chart",
+          "title": "OEE by Production Line (last 28d)",
+          "datasources": [
+            "ds-oee-by-line"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "OEE",
+                "type": "quantitative",
+                "title": "OEE",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "y": {
+                "field": "LINE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "OEE",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "downtime-heatmap",
+          "type": "chart",
+          "title": "Downtime Hours Heatmap \u2014 Line \u00d7 Week (last 12 weeks)",
+          "datasources": [
+            "ds-downtime-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "ordinal",
+                "timeUnit": "yearmonthdate",
+                "title": null
+              },
+              "y": {
+                "field": "LINE",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "DOWNTIME_HOURS",
+                "type": "quantitative",
+                "title": "Downtime (h)",
+                "scale": {
+                  "scheme": "reds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "plant-lines",
+          "type": "table",
+          "title": "Line Performance (last 28d)",
+          "datasources": [
+            "ds-plant-lines"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PLANT"
+              },
+              {
+                "field": "LINE"
+              },
+              {
+                "field": "LINE_TYPE"
+              },
+              {
+                "field": "GOOD_QTY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "PLAN_ATTAINMENT",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "OEE",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "SCRAP_RATE",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 2
+                  }
+                }
+              },
+              {
+                "field": "SCRAP_COST",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true,
+                    "prefix": "$"
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "OEE",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "machine-health",
+      "title": "Machine Health & Quality",
+      "tiles": [
+        {
+          "tile_id": "risk-level",
+          "type": "chart",
+          "title": "Machines by ML Failure Risk Band",
+          "datasources": [
+            "ds-risk-level"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "MACHINES",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "RISK_BAND",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "health-by-machine",
+          "type": "chart",
+          "title": "7-Day Failure Probability \u2014 Top 15 Machines (ML)",
+          "datasources": [
+            "ds-health-by-machine"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "y": {
+                "field": "MACHINE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "x": {
+                "field": "FAILURE_PROB",
+                "type": "quantitative",
+                "title": "Failure probability (7d)",
+                "axis": {
+                  "format": ".0%"
+                }
+              },
+              "color": {
+                "field": "FAILURE_PROB",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "orangered"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "defect-trend",
+          "type": "chart",
+          "title": "Weekly QM Inspections \u2014 Rejected Lots & Reject Rate",
+          "datasources": [
+            "ds-defect-trend"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "bar",
+                  "color": "#71D3DC",
+                  "cornerRadiusEnd": 3
+                },
+                "encoding": {
+                  "x": {
+                    "field": "WEEK",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "REJECTED_LOTS",
+                    "type": "quantitative",
+                    "title": "Rejected lots"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "color": "#D45B90",
+                  "strokeWidth": 2.5
+                },
+                "encoding": {
+                  "x": {
+                    "field": "WEEK",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "REJECT_RATE",
+                    "type": "quantitative",
+                    "title": "Lot reject rate",
+                    "axis": {
+                      "format": ".1%"
+                    }
+                  }
+                }
+              }
+            ],
+            "resolve": {
+              "scale": {
+                "y": "independent"
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "raw-stock",
+          "type": "chart",
+          "title": "Raw Material Stock Value by Status",
+          "datasources": [
+            "ds-raw-stock"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "STOCK_VALUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "STOCK_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "ml-predictions",
+          "type": "table",
+          "title": "ML Failure Predictions \u2014 Highest Risk Machines",
+          "datasources": [
+            "ds-ml-predictions"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "MACHINE"
+              },
+              {
+                "field": "TYPE"
+              },
+              {
+                "field": "ML_RISK"
+              },
+              {
+                "field": "FAILURE_PROB_7D",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "DAYS_TO_FAILURE",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "TOP_DRIVER"
+              },
+              {
+                "field": "ACTION"
+              }
+            ],
+            "sort": [
+              {
+                "field": "FAILURE_PROB_7D",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & Action Plan",
+      "tiles": [
+        {
+          "tile_id": "output-forecast",
+          "type": "chart",
+          "title": "Daily Good Output \u2014 Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-output-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Units"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Units"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actual good quantity for the last 120 days and the Snowflake ML production forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "capacity-gap",
+          "type": "chart",
+          "title": "30-Day Capacity Gap by Line",
+          "datasources": [
+            "ds-capacity-gap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "y": {
+                "field": "LINE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "x": {
+                "field": "CAPACITY_GAP",
+                "type": "quantitative",
+                "title": "Capacity gap (units)"
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.CAPACITY_GAP > 0",
+                  "value": "#D45B90"
+                },
+                "value": "#29B5E8"
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "action-plan",
+          "type": "table",
+          "title": "Production Action Plan",
+          "datasources": [
+            "ds-action-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "LINE"
+              },
+              {
+                "field": "ACTION"
+              },
+              {
+                "field": "FORECAST_30D",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "CAPACITY_30D",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "UTILIZATION",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "EXTRA_SHIFTS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "WORST_MACHINE"
+              }
+            ],
+            "sort": [
+              {
+                "field": "UTILIZATION",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

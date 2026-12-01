@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0b0918"/>
+  <!-- shopping bag -->
+  <path d="M17 24h30l-2.4 26a4 4 0 0 1-4 3.6H23.4a4 4 0 0 1-4-3.6L17 24z" stroke="#29b5e8" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M25 27v-6a7 7 0 0 1 14 0v6" stroke="#29b5e8" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- rising trend -->
+  <path d="M23 45l6-6 4 3 8-9" stroke="#2ee6b0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="41" cy="33" r="2.4" fill="#2ee6b0"/>
+  <!-- snowflake spark -->
+  <path d="M50 10v8M46 14h8M47.2 11.2l5.6 5.6M52.8 11.2l-5.6 5.6" stroke="#29b5e8" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,1370 @@
+{
+  "version": 2,
+  "title": "Snow Bank \u2014 Retail Banking & ATM Cash Dashboard",
+  "datasources": {
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-transactions": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_transactions) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_transactions) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_transactions) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-new-accounts": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_new_accounts) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_new_accounts) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_new_accounts) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-fee-income": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_fee_income) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_fee_income) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_fee_income) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-revenue-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    activity_week::DATE AS WEEK,\n    category AS CATEGORY,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    activity_date >= DATEADD(week, -52, (SELECT MAX(activity_date) FROM DEMO.BANKING.BANKING_SV))\n    AND activity_week < DATE_TRUNC('week', (SELECT MAX(activity_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    activity_week,\n    category\nORDER BY\n    WEEK"
+    },
+    "ds-revenue-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "REVENUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    region AS REGION,\n    AGG(total_revenue) AS REVENUE\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    activity_date > DATEADD(day, -90, (SELECT MAX(activity_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    region"
+    },
+    "ds-new-accounts-by-segment": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SEGMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "NEW_ACCOUNTS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    target_segment AS SEGMENT,\n    AGG(total_new_accounts) AS NEW_ACCOUNTS\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    activity_date > DATEADD(day, -90, (SELECT MAX(activity_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    target_segment"
+    },
+    "ds-branch-leaderboard": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BRANCH",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORMAT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TRANSACTIONS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "NEW_ACCOUNTS",
+          "type": "NUMBER"
+        },
+        {
+          "name": "FEE_INCOME_TRY",
+          "type": "NUMBER"
+        },
+        {
+          "name": "REVENUE_TRY",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    branch_name AS BRANCH,\n    city AS CITY,\n    branch_format AS FORMAT,\n    AGG(total_transactions) AS TRANSACTIONS,\n    AGG(total_new_accounts) AS NEW_ACCOUNTS,\n    AGG(total_fee_income) AS FEE_INCOME_TRY,\n    AGG(total_revenue) AS REVENUE_TRY\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    activity_date > DATEADD(day, -28, (SELECT MAX(activity_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    branch_name,\n    city,\n    branch_format\nORDER BY\n    REVENUE_TRY DESC"
+    },
+    "ds-kpi-cash-withdrawn": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(withdrawal_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', withdrawal_date)::DATE AS BUCKET,\n        AGG(total_cash_withdrawn) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND withdrawal_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', withdrawal_date)\n),\ncur AS (\n    SELECT AGG(total_cash_withdrawn) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_cash_withdrawn) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND withdrawal_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-withdrawal-count": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "NUMBER"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "NUMBER"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(withdrawal_date)::DATE AS M FROM DEMO.BANKING.BANKING_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', withdrawal_date)::DATE AS BUCKET,\n        AGG(total_withdrawal_count) AS VAL\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND withdrawal_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', withdrawal_date)\n),\ncur AS (\n    SELECT AGG(total_withdrawal_count) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_withdrawal_count) AS V FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND withdrawal_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-cash-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CASH_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ATMS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    cash_status AS CASH_STATUS,\n    COUNT(DISTINCT atm_code) AS ATMS\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    cash_status IS NOT NULL\nGROUP BY\n    cash_status"
+    },
+    "ds-withdrawal-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "LOCATION_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "WEEKDAY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CASH_WITHDRAWN",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    location_type AS LOCATION_TYPE,\n    DAYNAME(withdrawal_date) AS WEEKDAY,\n    AGG(total_cash_withdrawn) AS CASH_WITHDRAWN\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    withdrawal_date > DATEADD(week, -12, (SELECT MAX(withdrawal_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    location_type,\n    DAYNAME(withdrawal_date)"
+    },
+    "ds-withdrawals-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "LOCATION_TYPE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CASH_WITHDRAWN",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    DATE_TRUNC('week', withdrawal_date)::DATE AS WEEK,\n    location_type AS LOCATION_TYPE,\n    AGG(total_cash_withdrawn) AS CASH_WITHDRAWN\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    withdrawal_date >= DATEADD(week, -26, (SELECT MAX(withdrawal_date) FROM DEMO.BANKING.BANKING_SV))\n    AND withdrawal_date < DATE_TRUNC('week', (SELECT MAX(withdrawal_date) FROM DEMO.BANKING.BANKING_SV))\nGROUP BY\n    DATE_TRUNC('week', withdrawal_date),\n    location_type\nORDER BY\n    WEEK"
+    },
+    "ds-atm-at-risk": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "ATM",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "LOCATION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FILL_PCT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "DAYS_OF_CASH",
+          "type": "FLOAT"
+        },
+        {
+          "name": "AT_RISK_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    atm_code AS ATM,\n    location_type AS LOCATION,\n    cash_status AS STATUS,\n    cash_fill_pct AS FILL_PCT,\n    days_of_cash AS DAYS_OF_CASH,\n    withdrawals_at_risk_try AS AT_RISK_TRY\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    cash_status IS NOT NULL\nORDER BY\n    DAYS_OF_CASH ASC\nLIMIT 50"
+    },
+    "ds-cash-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        withdrawal_date::DATE AS DAY,\n        AGG(total_cash_withdrawn) AS VALUE\n    FROM DEMO.BANKING.BANKING_SV\n    WHERE\n        withdrawal_date > DATEADD(day, -120, (SELECT MAX(withdrawal_date) FROM DEMO.BANKING.BANKING_SV))\n    GROUP BY\n        withdrawal_date\n),\nfc AS (\n    SELECT\n        atm_forecast_date::DATE AS DAY,\n        AGG(total_forecast_cash) AS VALUE,\n        SUM(atm_lower_bound) AS LOWER,\n        SUM(atm_upper_bound) AS UPPER\n    FROM DEMO.BANKING.BANKING_SV\n    GROUP BY\n        atm_forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-txn-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_TXNS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    product_forecast_date::DATE AS DAY,\n    product_forecast_category AS CATEGORY,\n    AGG(total_forecast_transactions) AS FORECAST_TXNS\nFROM DEMO.BANKING.BANKING_SV\nGROUP BY\n    product_forecast_date,\n    product_forecast_category\nORDER BY\n    DAY"
+    },
+    "ds-plan-by-cit": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CIT_PROVIDER",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ORDER_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    cit_provider AS CIT_PROVIDER,\n    priority AS PRIORITY,\n    AGG(total_recommended_order) AS ORDER_TRY\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    cit_provider IS NOT NULL\nGROUP BY\n    cit_provider,\n    priority"
+    },
+    "ds-cash-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ATM",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CIT_PROVIDER",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CASH_OUT_DATE",
+          "type": "DATE"
+        },
+        {
+          "name": "DAYS_LEFT",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ORDER_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    atm_code AS ATM,\n    cit_provider AS CIT_PROVIDER,\n    projected_cash_out_date AS CASH_OUT_DATE,\n    days_until_cash_out AS DAYS_LEFT,\n    recommended_order_try AS ORDER_TRY\nFROM DEMO.BANKING.BANKING_SV\nWHERE\n    recommended_order_try > 0\nORDER BY\n    DAYS_LEFT ASC"
+    }
+  },
+  "layout": {
+    "overview": {
+      "positions": {
+        "kpi-revenue": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-transactions": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-new-accounts": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-fee-income": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "revenue-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "revenue-by-region": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "new-accounts-by-segment": {
+          "x": 0,
+          "y": 6,
+          "w": 5,
+          "h": 4
+        },
+        "branch-leaderboard": {
+          "x": 5,
+          "y": 6,
+          "w": 7,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "atm-network": {
+      "positions": {
+        "kpi-cash-withdrawn": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-withdrawal-count": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "cash-status": {
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 4
+        },
+        "withdrawal-heatmap": {
+          "x": 0,
+          "y": 2,
+          "w": 6,
+          "h": 2
+        },
+        "withdrawals-trend": {
+          "x": 0,
+          "y": 4,
+          "w": 7,
+          "h": 4
+        },
+        "atm-at-risk": {
+          "x": 7,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "cash-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "txn-forecast": {
+          "x": 0,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "plan-by-cit": {
+          "x": 6,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "cash-plan": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "overview",
+      "title": "Overview",
+      "tiles": [
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Revenue \u2014 Fees + NII (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "\u20ba "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-transactions",
+          "type": "chart",
+          "title": "Transactions (28d)",
+          "datasources": [
+            "ds-kpi-transactions"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-new-accounts",
+          "type": "chart",
+          "title": "New Accounts (28d)",
+          "datasources": [
+            "ds-kpi-new-accounts"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-fee-income",
+          "type": "chart",
+          "title": "Fee Income (28d)",
+          "datasources": [
+            "ds-kpi-fee-income"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "\u20ba "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-trend",
+          "type": "chart",
+          "title": "Weekly Revenue by Product Category (last 52 weeks)",
+          "datasources": [
+            "ds-revenue-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "REVENUE",
+                "type": "quantitative",
+                "title": "Revenue (TRY)"
+              },
+              "color": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "revenue-by-region",
+          "type": "chart",
+          "title": "Revenue by Region (last 90d)",
+          "datasources": [
+            "ds-revenue-by-region"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "REVENUE",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "new-accounts-by-segment",
+          "type": "chart",
+          "title": "New Accounts by Target Segment (last 90d)",
+          "datasources": [
+            "ds-new-accounts-by-segment"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "NEW_ACCOUNTS",
+                "type": "quantitative",
+                "title": "New accounts"
+              },
+              "y": {
+                "field": "SEGMENT",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "NEW_ACCOUNTS",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "branch-leaderboard",
+          "type": "table",
+          "title": "Branch Leaderboard (last 28d)",
+          "datasources": [
+            "ds-branch-leaderboard"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "BRANCH"
+              },
+              {
+                "field": "CITY"
+              },
+              {
+                "field": "FORMAT"
+              },
+              {
+                "field": "TRANSACTIONS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "NEW_ACCOUNTS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "FEE_INCOME_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "REVENUE_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "REVENUE_TRY",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "atm-network",
+      "title": "ATM Network",
+      "tiles": [
+        {
+          "tile_id": "kpi-cash-withdrawn",
+          "type": "chart",
+          "title": "ATM Cash Withdrawn (28d)",
+          "datasources": [
+            "ds-kpi-cash-withdrawn"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "\u20ba "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-withdrawal-count",
+          "type": "chart",
+          "title": "ATM Withdrawals (28d)",
+          "datasources": [
+            "ds-kpi-withdrawal-count"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "cash-status",
+          "type": "chart",
+          "title": "ATMs by Cash Status (now)",
+          "datasources": [
+            "ds-cash-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "ATMS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CASH_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "withdrawal-heatmap",
+          "type": "chart",
+          "title": "Cash Withdrawn Heatmap \u2014 Location Type \u00d7 Weekday (last 12 weeks)",
+          "datasources": [
+            "ds-withdrawal-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEKDAY",
+                "type": "ordinal",
+                "title": null,
+                "sort": [
+                  "Mon",
+                  "Tue",
+                  "Wed",
+                  "Thu",
+                  "Fri",
+                  "Sat",
+                  "Sun"
+                ]
+              },
+              "y": {
+                "field": "LOCATION_TYPE",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "CASH_WITHDRAWN",
+                "type": "quantitative",
+                "title": "Cash Withdrawn",
+                "scale": {
+                  "scheme": "greens"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "withdrawals-trend",
+          "type": "chart",
+          "title": "Weekly ATM Cash Withdrawn by Location Type (last 26 weeks)",
+          "datasources": [
+            "ds-withdrawals-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "CASH_WITHDRAWN",
+                "type": "quantitative",
+                "title": "Cash withdrawn (TRY)"
+              },
+              "color": {
+                "field": "LOCATION_TYPE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "atm-at-risk",
+          "type": "table",
+          "title": "ATMs Running Low on Cash",
+          "datasources": [
+            "ds-atm-at-risk"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "ATM"
+              },
+              {
+                "field": "LOCATION"
+              },
+              {
+                "field": "STATUS"
+              },
+              {
+                "field": "FILL_PCT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "DAYS_OF_CASH",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "AT_RISK_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "DAYS_OF_CASH",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & Cash Plan",
+      "tiles": [
+        {
+          "tile_id": "cash-forecast",
+          "type": "chart",
+          "title": "Daily ATM Cash Demand \u2014 Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-cash-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Cash (TRY)"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Cash (TRY)"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actual ATM withdrawals for the last 120 days and the Snowflake ML cash-demand forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "txn-forecast",
+          "type": "chart",
+          "title": "Forecast Transactions by Product Category (next 90d)",
+          "datasources": [
+            "ds-txn-forecast"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "DAY",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "FORECAST_TXNS",
+                "type": "quantitative",
+                "title": "Forecast transactions"
+              },
+              "color": {
+                "field": "CATEGORY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "plan-by-cit",
+          "type": "chart",
+          "title": "Recommended Cash Orders by CIT Provider & Priority",
+          "datasources": [
+            "ds-plan-by-cit"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "ORDER_TRY",
+                "type": "quantitative",
+                "title": "Recommended order (TRY)"
+              },
+              "y": {
+                "field": "CIT_PROVIDER",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "PRIORITY",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "cash-plan",
+          "type": "table",
+          "title": "Cash Replenishment Plan",
+          "datasources": [
+            "ds-cash-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "ATM"
+              },
+              {
+                "field": "CIT_PROVIDER"
+              },
+              {
+                "field": "CASH_OUT_DATE",
+                "format": {
+                  "date": {
+                    "date_format": "ISO_DATE"
+                  }
+                }
+              },
+              {
+                "field": "DAYS_LEFT",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "ORDER_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "DAYS_LEFT",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

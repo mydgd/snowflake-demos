@@ -1,0 +1,110 @@
+{
+ "title": "Snow Logistics Control Tower — European Logistics Demo Guide",
+ "eyebrow": "Logistics · Snowflake end-to-end demo",
+ "subtitle": "A European road-freight 3PL run live on Snowflake: 12 hubs from Rotterdam to Madrid and Warsaw, 40 lanes, 260 trucks moving on a real road map, ML parcel-volume forecasting with what-if simulation, a hub digital twin, forecast-driven linehaul booking and CoWork — a Cortex Agent that answers in English or Turkish.",
+ "accent": {"light": "#0f766e", "dark": "#2dd4bf"},
+ "sources": ["logistics/sql/01_schema_and_dimensions.sql", "logistics/sql/02_daily_shipments.sql", "logistics/sql/03_state_fleet_twin.sql", "logistics/sql/04_analytic_views.sql", "logistics/sql/05_streaming_procedure.sql", "logistics/sql/06_forecasting_and_linehaul_plan.sql", "logistics/sql/07_semantic_view_and_agent.sql", "logistics/Machine Learning/logistics_forecasting.ipynb", "logistics/logistics-demo-app"],
+ "facts": [
+  {"k": "App", "v": "Open Snow Logistics Control Tower", "href": "https://logistics-apps.sfseeurope-demo-maydogdu-uswest.us-west-2.aws.snowflake.app"},
+  {"k": "Schema", "v": "DEMO.LOGISTICS"},
+  {"k": "Agent (CoWork)", "v": "DEMO.LOGISTICS.LOGISTICS_AGENT"},
+  {"k": "Data", "v": "12 hubs · 40 lanes · 9 countries · 510K daily rows · 420M parcels (2024 → yesterday)"},
+  {"k": "Languages", "v": "English / Türkçe (header switch)"}
+ ],
+ "layers": [
+  {"name": "Sources (synthetic)", "items": [
+   {"title": "Network master data", "detail": "12 European hubs with real coordinates and sort capacity, 40 directional road lanes with corridor (Rhine, Alpine, Pyrenees…) and road km, service levels, 240 shipper accounts, a calendar with European peaks/holidays, weather severity and diesel price, shipper campaigns.", "objects": ["HUBS", "LANES", "SERVICE_LEVELS", "CUSTOMERS", "CALENDAR", "SHIPPER_CAMPAIGNS"]},
+   {"title": "History", "detail": "Daily shipments by lane × service × segment with trend, weekday, Black Friday / Christmas peak, closures, August slowdown, campaign lift; on-time % drops with winter weather on Alpine/Pyrenees lanes. Hourly sorter throughput and 180-day hub utilisation.", "objects": ["DAILY_SHIPMENTS", "HUB_HOURLY_THROUGHPUT", "HUB_CAPACITY_HISTORY"]}
+  ]},
+  {"name": "Live in Snowflake", "items": [
+   {"title": "Event stream", "detail": "Stored procedure called by the app every 5 s while it is open: parcel scans, truck GPS movement along lanes, hub backlog update, zone sensors with alerts (sorter jam, dock overflow, cold-room breach, late linehaul).", "objects": ["SP_STREAM_LOGISTICS_EVENTS", "LIVE_SCANS", "LIVE_ZONE_SENSORS", "FLEET"]},
+   {"title": "Current state", "detail": "Hub capacity position (tomorrow's load + backlog vs sort capacity, docks, trucks, drivers) and the digital-twin floor plan.", "objects": ["HUB_CAPACITY", "HUB_ZONES", "V_HUB_CAPACITY_STATUS", "V_FLEET_POSITIONS"]}
+  ]},
+  {"name": "AI & ML", "items": [
+   {"title": "Volume forecast", "detail": "SNOWFLAKE.ML.FORECAST, 24 series (origin region × segment) with weekend, peak, closure, summer, campaign, weather and diesel features; 60-day backtest WAPE 5.7–9.8% by segment.", "objects": ["LOGISTICS_VOLUME_MODEL", "FORECAST_RESULTS", "FORECAST_BACKTEST", "FORECAST_FEATURE_IMPORTANCE"]},
+   {"title": "Linehaul plan", "detail": "Forecast allocated to lanes by recent mix; extra trailers (900 parcels each) vs contracted departures, cost per day, URGENT / SOON / OK.", "objects": ["LINEHAUL_PLAN"]},
+   {"title": "CoWork", "detail": "Semantic view with governed metrics (parcels, revenue, margin, on-time %, cost per parcel, CO₂, backlog, truck gap, forecast) and a Cortex Agent with text-to-SQL and charts.", "objects": ["LOGISTICS_SV", "LOGISTICS_AGENT"]}
+  ]},
+  {"name": "Snowflake App", "items": [
+   {"title": "Control tower (Next.js on Snowflake App Runtime)", "detail": "Six pages, a Europe road map (Leaflet + OpenStreetMap/CARTO tiles), EN/TR switch, floating CoWork popup; owner's-rights SQL with bound parameters; write-back to LINEHAUL_BOOKINGS.", "objects": ["LOGISTICS_DEMO_APP", "LINEHAUL_BOOKINGS"]}
+  ]}
+ ],
+ "flow": [
+  {"page": "Control Tower", "proves": "One live picture of the European network: parcels ticking up, trucks moving on the road map, hubs coloured by tomorrow's capacity risk, live alerts.", "feature": "Stored procedure stream + live queries on Snowflake App Runtime"},
+  {"page": "Hub Twin", "proves": "Drill from the map into Duisburg: sorter loops, docks, cold room and yard with live sensors and a 30-minute replay.", "feature": "Live tables + digital-twin layout table"},
+  {"page": "Network", "proves": "Where volume, margin and on-time come from; Alpine and Pyrenees corridors lose most in winter; Black Friday peak year over year.", "feature": "Analytic views over 510K-row fact, filters in the URL"},
+  {"page": "Operations", "proves": "Which hubs overflow tomorrow and which lanes need extra trucks — then book them with one click.", "feature": "ML-driven plan + write-back to Snowflake"},
+  {"page": "Forecast Lab", "proves": "What-if: a +25% peak, Alpine closure or driver shortage — backlog, on-time, margin and trucks needed, in real time on top of the ML forecast.", "feature": "SNOWFLAKE.ML.FORECAST with exogenous features + feature importance"},
+  {"page": "CoWork", "proves": "Anyone can ask the network questions in English or Turkish and get governed answers with SQL and charts.", "feature": "Semantic view + Cortex Agent"}
+ ],
+ "live": {
+  "title": "How the live data works",
+  "intro": "Nothing streams unless someone is watching. While the app is open and LIVE is on, the browser polls every 5 seconds; the server calls SP_STREAM_LOGISTICS_EVENTS at most once per 4 seconds (fire-and-forget) and returns the feed.",
+  "bullets": [
+   "Each call inserts 15–35 parcel scan events (Inbound, Sorted, Loaded, Delivered, Exception) on random lanes.",
+   "Every truck advances 1–3% along its lane; on arrival it loads and starts the next lane from the destination hub. Positions are interpolated between hub coordinates on the road map.",
+   "Hub backlog grows with inbound scans and is periodically cleared; one sensor snapshot per hub zone is written with alerts computed inline.",
+   "Live tables are trimmed to 24 hours (scans) and 30 minutes (sensors). Pausing LIVE or closing the tab stops all calls — warehouse cost is zero when nobody watches."
+  ]
+ },
+ "objects": [
+  {"type": "Schema", "name": "DEMO.LOGISTICS", "purpose": "All demo objects"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.HUBS", "purpose": "12 hubs: city, country, region, lat/lon, type, sort capacity, dock doors"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.LANES", "purpose": "40 directional lanes with corridor, road km, transit hours"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.CALENDAR", "purpose": "European peaks/holidays, weather severity, diesel price (to today + 90)"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.DAILY_SHIPMENTS", "purpose": "Daily fact: lane × service × segment"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.HUB_CAPACITY", "purpose": "Current hub capacity state"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.FLEET", "purpose": "260 trucks with lane and progress (moved by the stream)"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.HUB_ZONES", "purpose": "Digital-twin floor plan, 12 zones per hub"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.LIVE_SCANS", "purpose": "Live parcel scans (24 h)"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.LIVE_ZONE_SENSORS", "purpose": "Live zone sensors with alerts (30 min)"},
+  {"type": "Procedure", "name": "DEMO.LOGISTICS.SP_STREAM_LOGISTICS_EVENTS", "purpose": "Generates one live batch; called by the app"},
+  {"type": "View", "name": "DEMO.LOGISTICS.V_SHIPMENTS_ENRICHED", "purpose": "Fact joined to lanes, hubs, calendar"},
+  {"type": "View", "name": "DEMO.LOGISTICS.V_HUB_CAPACITY_STATUS", "purpose": "Projected utilisation, status, truck gap, revenue at risk"},
+  {"type": "Model", "name": "DEMO.LOGISTICS.LOGISTICS_VOLUME_MODEL", "purpose": "SNOWFLAKE.ML.FORECAST, 24 series"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.FORECAST_RESULTS", "purpose": "90-day parcel forecast with 95% interval"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.LINEHAUL_PLAN", "purpose": "Extra trucks per lane, cost, priority"},
+  {"type": "Table", "name": "DEMO.LOGISTICS.LINEHAUL_BOOKINGS", "purpose": "Write-back from the Operations page"},
+  {"type": "Semantic view", "name": "DEMO.LOGISTICS.LOGISTICS_SV", "purpose": "Governed metrics for CoWork"},
+  {"type": "Agent", "name": "DEMO.LOGISTICS.LOGISTICS_AGENT", "purpose": "CoWork (Cortex Agent)"},
+  {"type": "App", "name": "DEMO.LOGISTICS.LOGISTICS_DEMO_APP", "purpose": "Snowflake App Runtime service (Next.js)"}
+ ],
+ "script": {
+  "duration": "About 12 minutes",
+  "prep": [
+   "Open the app 2–3 minutes early with LIVE on so the per-minute chart and truck positions have history.",
+   "Pick dark or light theme to match the room (light shows the road map most clearly).",
+   "Optional: clear old bookings — DELETE FROM DEMO.LOGISTICS.LINEHAUL_BOOKINGS.",
+   "Have the notebook logistics/Machine Learning/logistics_forecasting.ipynb open in a second tab."
+  ],
+  "steps": [
+   {"time": "0:00", "title": "Hook", "click": "Control Tower — point at the live parcel counter and the road map.", "say": "This is every parcel moving through a 12-hub European network right now — all of it computed in Snowflake.", "proof": "Counter rolls every 5 s; trucks glide between Rotterdam, Duisburg, Milan and Warsaw."},
+   {"time": "1:00", "title": "Where will it jam?", "click": "Hover the red Duisburg and Milan hubs, then the dashed Alpine lanes.", "say": "Tomorrow Duisburg and Milan run above sort capacity — and the Alpine lanes are already our weakest on-time.", "proof": "Hubs at risk panel: projected utilisation >100%, revenue at risk."},
+   {"time": "2:00", "title": "Drill into the hub", "click": "Click Duisburg on the map → Hub Twin.", "say": "Same data, now as the hub floor: docks, sorter loops, cold room, yard.", "proof": "Pulsing alert outlines; drag the replay slider back 10 minutes."},
+   {"time": "3:30", "title": "Network story", "click": "Network → filter Region DACH, Period 1y.", "say": "History shows the Black Friday and Christmas peaks every year, and winter hitting the Alpine and Pyrenees corridors.", "proof": "YoY lines, on-time by corridor, sorter heat strip."},
+   {"time": "5:00", "title": "Forecast", "click": "Forecast Lab → Region DACH.", "say": "Snowflake ML forecasts parcels for every region and segment with peaks, holidays, campaigns, weather and diesel as features.", "proof": "Backtest WAPE in the subtitle; feature importance chart."},
+   {"time": "6:00", "title": "What-if", "click": "Click preset 'Alpine winter storm', then 'Peak season +25%'.", "say": "If Brenner closes during the peak, here is the backlog, the on-time hit and how many extra trucks we need.", "proof": "Outcome panel: overflow day, on-time %, margin vs baseline."},
+   {"time": "7:30", "title": "Act", "click": "Operations → URGENT → Select all → Book lanes.", "say": "The plan is already computed from the forecast — one click books the trucks, written back to Snowflake.", "proof": "Success message with booking count; Recent bookings list; quantities re-read server-side."},
+   {"time": "9:00", "title": "CoWork in English", "click": "Ask CoWork: 'Which hubs are overloaded and how much revenue is at risk?'", "say": "Anyone can ask — the agent writes SQL against a governed semantic view.", "proof": "Answer with numbers; Show SQL reveals the query."},
+   {"time": "10:00", "title": "CoWork in Turkish", "click": "Switch TR; ask 'Önümüzdeki iki haftada nerede ek tır kiralamam gerekiyor?'", "say": "Same governed answer, in Turkish — the whole app switches language.", "proof": "Turkish answer listing URGENT lanes."},
+   {"time": "11:00", "title": "Close", "click": "Back to Control Tower.", "say": "Live data, ML, an agent and an app — one platform, one security model, no data leaving Snowflake.", "proof": "Object inventory in this guide."}
+  ],
+  "questions": [
+   {"en": "Which hubs are overloaded and how much revenue is at risk?", "tr": "Hangi hub’lar aşırı yüklü ve ne kadar gelir risk altında?"},
+   {"en": "Where do I need to book extra trucks in the next two weeks?", "tr": "Önümüzdeki iki haftada nerede ek tır kiralamam gerekiyor?", "note": "Reads the linehaul plan; booking itself is done on the Operations page"},
+   {"en": "Which corridors had the worst on-time % in the last 30 days?", "tr": "Son 30 günde zamanında % en kötü olan koridorlar hangileri?"},
+   {"en": "Show forecast parcel volume for E-commerce over the next 30 days by region", "tr": "E-ticaret için önümüzdeki 30 günün bölge bazında paket tahminini göster"},
+   {"en": "How did Black Friday volume compare year over year by segment?", "tr": "Black Friday hacmi segment bazında yıllık nasıl karşılaştırılıyor?"},
+   {"en": "Which lanes have the highest cost per parcel and CO2 this quarter?", "tr": "Bu çeyrekte paket başı maliyeti ve CO2’si en yüksek hatlar hangileri?"}
+  ],
+  "faq": [
+   {"q": "Is this real-time data?", "a": "The data is synthetic but the mechanics are real: a stored procedure writes new events every 5 s while the app is open. In production, scans and GPS would arrive via Snowpipe Streaming or Kafka into the same tables."},
+   {"q": "How accurate is the forecast?", "a": "60-day backtest WAPE is 5.7–9.8% by segment (E-commerce is the most volatile). The model and backtest are in the notebook and SQL 06."},
+   {"q": "Who can see what?", "a": "The app runs with owner's rights; access is granted by service role. The agent only sees what the semantic view exposes, under Snowflake RBAC."},
+   {"q": "Where does the app run?", "a": "Inside Snowflake on App Runtime (SPCS) — no external hosting. The basemap tiles are loaded by the browser from CARTO/OpenStreetMap; all business data stays in Snowflake."},
+   {"q": "What does it cost?", "a": "Live streaming only runs while someone watches (one call per 4 s max). The app service uses serverless compute; queries run on the configured warehouse."}
+  ],
+  "close": "Snow Logistics runs its European network — live operations, ML forecasting, what-if planning, action and an AI co-worker — on a single governed platform: Snowflake."
+ },
+ "footer": "Snow Logistics is a fictional company. All data is synthetic. Map data © OpenStreetMap contributors, tiles © CARTO."
+}

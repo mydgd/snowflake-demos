@@ -1,0 +1,1315 @@
+{
+  "version": 2,
+  "title": "Snow Health — Hospital Operations Dashboard",
+  "datasources": {
+    "ds-kpi-admissions": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.HEALTHCARE.HC_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_admissions) AS VAL\n    FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_admissions) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_admissions) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-occupancy": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.HEALTHCARE.HC_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(avg_occupancy_rate) AS VAL\n    FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(avg_occupancy_rate) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(avg_occupancy_rate) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-ed-wait": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.HEALTHCARE.HC_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(avg_ed_wait) AS VAL\n    FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(avg_ed_wait) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(avg_ed_wait) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-kpi-revenue": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "BUCKET",
+          "type": "DATE"
+        },
+        {
+          "name": "VAL",
+          "type": "FLOAT"
+        },
+        {
+          "name": "CURRENT_VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "PRIOR_VALUE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH mx AS (\n    SELECT MAX(activity_date)::DATE AS M FROM DEMO.HEALTHCARE.HC_SV\n),\nseries AS (\n    SELECT\n        DATE_TRUNC('week', activity_date)::DATE AS BUCKET,\n        AGG(total_revenue) AS VAL\n    FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date >= DATEADD(week, -26, DATE_TRUNC('week', (SELECT M FROM mx)))\n        AND activity_date < DATE_TRUNC('week', DATEADD(day, 1, (SELECT M FROM mx)))\n    GROUP BY\n        DATE_TRUNC('week', activity_date)\n),\ncur AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -28, (SELECT M FROM mx))\n),\nprv AS (\n    SELECT AGG(total_revenue) AS V FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -56, (SELECT M FROM mx))\n        AND activity_date <= DATEADD(day, -28, (SELECT M FROM mx))\n)\nSELECT\n    series.BUCKET,\n    series.VAL,\n    cur.V AS CURRENT_VALUE,\n    prv.V AS PRIOR_VALUE\nFROM series\nCROSS JOIN cur\nCROSS JOIN prv\nORDER BY\n    BUCKET"
+    },
+    "ds-admissions-trend": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "WEEK",
+          "type": "DATE"
+        },
+        {
+          "name": "SERVICE_LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ADMISSIONS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    activity_week::DATE AS WEEK,\n    service_line AS SERVICE_LINE,\n    AGG(total_admissions) AS ADMISSIONS\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    activity_date >= DATEADD(week, -52, (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV))\n    AND activity_week < DATE_TRUNC('week', (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV))\nGROUP BY\n    activity_week,\n    service_line\nORDER BY\n    WEEK"
+    },
+    "ds-admissions-by-region": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "REGION",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ADMISSIONS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    region AS REGION,\n    AGG(total_admissions) AS ADMISSIONS\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    activity_date > DATEADD(day, -90, (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV))\nGROUP BY\n    region"
+    },
+    "ds-occupancy-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "MONTH",
+          "type": "DATE"
+        },
+        {
+          "name": "DEPARTMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OCCUPANCY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    activity_month::DATE AS MONTH,\n    dept_name AS DEPARTMENT,\n    AGG(avg_occupancy_rate) AS OCCUPANCY\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    activity_date >= DATEADD(month, -12, DATE_TRUNC('month', (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV)))\nGROUP BY\n    activity_month,\n    dept_name"
+    },
+    "ds-hospital-scorecard": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HOSPITAL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "TIER",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ADMISSIONS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "OCCUPANCY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ED_WAIT_MIN",
+          "type": "FLOAT"
+        },
+        {
+          "name": "REVENUE_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    hospital_name AS HOSPITAL,\n    city AS CITY,\n    tier AS TIER,\n    AGG(total_admissions) AS ADMISSIONS,\n    AGG(avg_occupancy_rate) AS OCCUPANCY,\n    AGG(avg_ed_wait) AS ED_WAIT_MIN,\n    AGG(total_revenue) AS REVENUE_TRY\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    activity_date > DATEADD(day, -28, (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV))\nGROUP BY\n    hospital_name,\n    city,\n    tier\nORDER BY\n    ADMISSIONS DESC"
+    },
+    "ds-bed-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "CAPACITY_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "BEDS",
+          "type": "NUMBER"
+        }
+      ],
+      "sql": "SELECT\n    capacity_status AS CAPACITY_STATUS,\n    AGG(current_bed_capacity) AS BEDS\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    capacity_status IS NOT NULL\nGROUP BY\n    capacity_status"
+    },
+    "ds-beds-by-dept": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DEPARTMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OCCUPIED",
+          "type": "FLOAT"
+        },
+        {
+          "name": "AVAILABLE",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    dept_name AS DEPARTMENT,\n    AGG(current_occupied_beds) AS OCCUPIED,\n    AGG(total_available_beds) AS AVAILABLE\nFROM DEMO.HEALTHCARE.HC_SV\nGROUP BY\n    dept_name"
+    },
+    "ds-ed-heatmap": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HOSPITAL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "HOUR",
+          "type": "NUMBER"
+        },
+        {
+          "name": "WAIT_MIN",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    hospital_name AS HOSPITAL,\n    hour_of_day AS HOUR,\n    AGG(avg_ed_hourly_wait) AS WAIT_MIN\nFROM DEMO.HEALTHCARE.HC_SV\nGROUP BY\n    hospital_name,\n    hour_of_day"
+    },
+    "ds-supply-status": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SUPPLY_STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    supply_status AS SUPPLY_STATUS,\n    AGG(supply_value) AS VALUE_TRY\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    supply_status IS NOT NULL\nGROUP BY\n    supply_status"
+    },
+    "ds-supply-shortages": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "HOSPITAL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "SUPPLY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "CATEGORY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "STATUS",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DAYS_OF_SUPPLY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ORDER_QTY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "ORDER_COST_TRY",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    hospital_name AS HOSPITAL,\n    supply_name AS SUPPLY,\n    supply_category AS CATEGORY,\n    supply_status AS STATUS,\n    days_of_supply AS DAYS_OF_SUPPLY,\n    suggested_order_qty AS ORDER_QTY,\n    suggested_order_cost_try AS ORDER_COST_TRY\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    supply_status IN ('Out of Stock', 'Critical')\nORDER BY\n    DAYS_OF_SUPPLY ASC"
+    },
+    "ds-admissions-forecast": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "DAY",
+          "type": "DATE"
+        },
+        {
+          "name": "SERIES",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "VALUE",
+          "type": "FLOAT"
+        },
+        {
+          "name": "LOWER",
+          "type": "FLOAT"
+        },
+        {
+          "name": "UPPER",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "WITH actual AS (\n    SELECT\n        activity_date::DATE AS DAY,\n        AGG(total_admissions) AS VALUE\n    FROM DEMO.HEALTHCARE.HC_SV\n    WHERE\n        activity_date > DATEADD(day, -120, (SELECT MAX(activity_date) FROM DEMO.HEALTHCARE.HC_SV))\n    GROUP BY\n        activity_date\n),\nfc AS (\n    SELECT\n        forecast_date::DATE AS DAY,\n        AGG(total_forecast_admissions) AS VALUE,\n        SUM(lower_bound) AS LOWER,\n        SUM(upper_bound) AS UPPER\n    FROM DEMO.HEALTHCARE.HC_SV\n    GROUP BY\n        forecast_date\n)\nSELECT\n    DAY,\n    'Actual' AS SERIES,\n    VALUE,\n    NULL::NUMBER AS LOWER,\n    NULL::NUMBER AS UPPER\nFROM actual\nUNION ALL\nSELECT\n    DAY,\n    'Forecast' AS SERIES,\n    VALUE,\n    LOWER,\n    UPPER\nFROM fc\nORDER BY\n    DAY"
+    },
+    "ds-forecast-by-service": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "SERVICE_LINE",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "FORECAST_ADMISSIONS",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    forecast_service_line AS SERVICE_LINE,\n    AGG(total_forecast_admissions) AS FORECAST_ADMISSIONS\nFROM DEMO.HEALTHCARE.HC_SV\nGROUP BY\n    forecast_service_line"
+    },
+    "ds-plan-by-priority": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "OVERFLOW_BEDS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXTRA_NURSES",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    AGG(total_overflow_beds) AS OVERFLOW_BEDS,\n    AGG(total_extra_nurses) AS EXTRA_NURSES\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    priority IS NOT NULL\nGROUP BY\n    priority"
+    },
+    "ds-capacity-plan": {
+      "type": "sql",
+      "columns": [
+        {
+          "name": "PRIORITY",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "HOSPITAL",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "DEPARTMENT",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "PROJ_OCCUPANCY",
+          "type": "FLOAT"
+        },
+        {
+          "name": "OVERFLOW_BEDS",
+          "type": "FLOAT"
+        },
+        {
+          "name": "EXTRA_NURSES",
+          "type": "FLOAT"
+        }
+      ],
+      "sql": "SELECT\n    priority AS PRIORITY,\n    hospital_name AS HOSPITAL,\n    dept_name AS DEPARTMENT,\n    projected_occupancy AS PROJ_OCCUPANCY,\n    recommended_overflow_beds AS OVERFLOW_BEDS,\n    recommended_extra_nurses AS EXTRA_NURSES\nFROM DEMO.HEALTHCARE.HC_SV\nWHERE\n    recommended_overflow_beds > 0\n    OR recommended_extra_nurses > 0\nORDER BY\n    PROJ_OCCUPANCY DESC"
+    }
+  },
+  "layout": {
+    "overview": {
+      "positions": {
+        "kpi-admissions": {
+          "x": 0,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-occupancy": {
+          "x": 3,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-ed-wait": {
+          "x": 6,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "kpi-revenue": {
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        "admissions-trend": {
+          "x": 0,
+          "y": 2,
+          "w": 8,
+          "h": 4
+        },
+        "admissions-by-region": {
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 4
+        },
+        "occupancy-heatmap": {
+          "x": 0,
+          "y": 6,
+          "w": 7,
+          "h": 4
+        },
+        "hospital-scorecard": {
+          "x": 7,
+          "y": 6,
+          "w": 5,
+          "h": 4
+        }
+      },
+      "meta": {
+        "default": true
+      }
+    },
+    "beds-ed-supplies": {
+      "positions": {
+        "bed-status": {
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 4
+        },
+        "beds-by-dept": {
+          "x": 4,
+          "y": 0,
+          "w": 8,
+          "h": 4
+        },
+        "ed-heatmap": {
+          "x": 0,
+          "y": 4,
+          "w": 7,
+          "h": 4
+        },
+        "supply-status": {
+          "x": 7,
+          "y": 4,
+          "w": 5,
+          "h": 4
+        },
+        "supply-shortages": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 4
+        }
+      }
+    },
+    "forecast-plan": {
+      "positions": {
+        "admissions-forecast": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 4
+        },
+        "forecast-by-service": {
+          "x": 0,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        "plan-by-priority": {
+          "x": 4,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        },
+        "capacity-plan": {
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 4
+        }
+      }
+    }
+  },
+  "tabs": [
+    {
+      "tab_id": "overview",
+      "title": "Overview",
+      "tiles": [
+        {
+          "tile_id": "kpi-admissions",
+          "type": "chart",
+          "title": "Admissions (28d)",
+          "datasources": [
+            "ds-kpi-admissions"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-occupancy",
+          "type": "chart",
+          "title": "Bed Occupancy (28d)",
+          "datasources": [
+            "ds-kpi-occupancy"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "percent",
+                  "decimals": 1,
+                  "abbreviate": false,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-ed-wait",
+          "type": "chart",
+          "title": "Avg ED Wait (28d)",
+          "datasources": [
+            "ds-kpi-ed-wait"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "decreasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "suffix": " min"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "kpi-revenue",
+          "type": "chart",
+          "title": "Revenue (28d)",
+          "datasources": [
+            "ds-kpi-revenue"
+          ],
+          "spec": {
+            "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+            "data": {
+              "name": "values"
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartType": "scorecard",
+                "scorecardConfig": {
+                  "currentColumn": "CURRENT_VALUE",
+                  "labelField": "",
+                  "labelEnabled": false,
+                  "format": "decimal",
+                  "decimals": 0,
+                  "abbreviate": true,
+                  "deltaColorMode": "increasesBetter",
+                  "comparisonMode": "manual",
+                  "comparisonEnabled": true,
+                  "prevColumn": "PRIOR_VALUE",
+                  "displayFormat": "change",
+                  "useCustomCaption": true,
+                  "comparisonCaption": "vs prior 28d",
+                  "sparklineEnabled": true,
+                  "seriesBucketField": "BUCKET",
+                  "seriesBucketFieldType": "temporal",
+                  "seriesValueField": "VAL",
+                  "sparklineColorMode": "polarity",
+                  "prefix": "₺ "
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "admissions-trend",
+          "type": "chart",
+          "title": "Weekly Admissions by Service Line (last 52 weeks)",
+          "datasources": [
+            "ds-admissions-trend"
+          ],
+          "spec": {
+            "mark": {
+              "type": "area",
+              "opacity": 0.8,
+              "line": true
+            },
+            "encoding": {
+              "x": {
+                "field": "WEEK",
+                "type": "temporal",
+                "title": null
+              },
+              "y": {
+                "field": "ADMISSIONS",
+                "type": "quantitative",
+                "title": "Admissions"
+              },
+              "color": {
+                "field": "SERVICE_LINE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "admissions-by-region",
+          "type": "chart",
+          "title": "Admissions by Region (last 90d)",
+          "datasources": [
+            "ds-admissions-by-region"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "ADMISSIONS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "REGION",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "occupancy-heatmap",
+          "type": "chart",
+          "title": "Occupancy Heatmap — Department × Month",
+          "datasources": [
+            "ds-occupancy-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "MONTH",
+                "type": "ordinal",
+                "timeUnit": "yearmonth",
+                "title": null
+              },
+              "y": {
+                "field": "DEPARTMENT",
+                "type": "nominal",
+                "title": null
+              },
+              "color": {
+                "field": "OCCUPANCY",
+                "type": "quantitative",
+                "title": "Occupancy",
+                "scale": {
+                  "scheme": "orangered"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "hospital-scorecard",
+          "type": "table",
+          "title": "Hospital Scorecard (last 28d)",
+          "datasources": [
+            "ds-hospital-scorecard"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "HOSPITAL"
+              },
+              {
+                "field": "CITY"
+              },
+              {
+                "field": "TIER"
+              },
+              {
+                "field": "ADMISSIONS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "OCCUPANCY",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "ED_WAIT_MIN",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "REVENUE_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "ADMISSIONS",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "beds-ed-supplies",
+      "title": "Beds, ED & Supplies",
+      "tiles": [
+        {
+          "tile_id": "bed-status",
+          "type": "chart",
+          "title": "Beds by Ward Capacity Status (now)",
+          "datasources": [
+            "ds-bed-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "BEDS",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "CAPACITY_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "beds-by-dept",
+          "type": "chart",
+          "title": "Occupied vs Available Beds by Department (now)",
+          "datasources": [
+            "ds-beds-by-dept"
+          ],
+          "spec": {
+            "transform": [
+              {
+                "fold": [
+                  "OCCUPIED",
+                  "AVAILABLE"
+                ],
+                "as": [
+                  "BED_STATE",
+                  "BEDS"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 2
+            },
+            "encoding": {
+              "y": {
+                "field": "DEPARTMENT",
+                "type": "nominal",
+                "title": null
+              },
+              "x": {
+                "field": "BEDS",
+                "type": "quantitative",
+                "title": "Beds",
+                "stack": "zero"
+              },
+              "color": {
+                "field": "BED_STATE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "domain": [
+                    "OCCUPIED",
+                    "AVAILABLE"
+                  ],
+                  "range": [
+                    "#11567F",
+                    "#71D3DC"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "ed-heatmap",
+          "type": "chart",
+          "title": "ED Avg Wait (min) — Hospital × Hour of Day",
+          "datasources": [
+            "ds-ed-heatmap"
+          ],
+          "spec": {
+            "mark": {
+              "type": "rect",
+              "cornerRadius": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "HOUR",
+                "type": "ordinal",
+                "title": null
+              },
+              "y": {
+                "field": "HOSPITAL",
+                "type": "ordinal",
+                "title": null
+              },
+              "color": {
+                "field": "WAIT_MIN",
+                "type": "quantitative",
+                "title": "Wait Min",
+                "scale": {
+                  "scheme": "reds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "supply-status",
+          "type": "chart",
+          "title": "Supply Lines by Status",
+          "datasources": [
+            "ds-supply-status"
+          ],
+          "spec": {
+            "mark": "arc",
+            "encoding": {
+              "theta": {
+                "field": "VALUE_TRY",
+                "type": "quantitative"
+              },
+              "color": {
+                "field": "SUPPLY_STATUS",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#11567F",
+                    "#FF9F36",
+                    "#7D44CF",
+                    "#D45B90",
+                    "#71D3DC",
+                    "#8A999E"
+                  ]
+                }
+              }
+            },
+            "usermeta": {
+              "snowflake": {
+                "chartConfig": {
+                  "innerRadius": 50,
+                  "centerTotal": {
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "supply-shortages",
+          "type": "table",
+          "title": "Critical & Out-of-Stock Supplies",
+          "datasources": [
+            "ds-supply-shortages"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "HOSPITAL"
+              },
+              {
+                "field": "SUPPLY"
+              },
+              {
+                "field": "CATEGORY"
+              },
+              {
+                "field": "STATUS"
+              },
+              {
+                "field": "DAYS_OF_SUPPLY",
+                "format": {
+                  "number": {
+                    "precision": 1,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "ORDER_QTY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "ORDER_COST_TRY",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "DAYS_OF_SUPPLY",
+                "direction": "asc"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tab_id": "forecast-plan",
+      "title": "Forecast & Capacity Plan",
+      "tiles": [
+        {
+          "tile_id": "admissions-forecast",
+          "type": "chart",
+          "title": "Daily Admissions — Actual vs ML Forecast (90-day horizon)",
+          "datasources": [
+            "ds-admissions-forecast"
+          ],
+          "spec": {
+            "layer": [
+              {
+                "mark": {
+                  "type": "area",
+                  "opacity": 0.18,
+                  "color": "#FF9F36"
+                },
+                "transform": [
+                  {
+                    "filter": "datum.SERIES === 'Forecast'"
+                  }
+                ],
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "LOWER",
+                    "type": "quantitative",
+                    "title": "Admissions"
+                  },
+                  "y2": {
+                    "field": "UPPER"
+                  }
+                }
+              },
+              {
+                "mark": {
+                  "type": "line",
+                  "strokeWidth": 2
+                },
+                "encoding": {
+                  "x": {
+                    "field": "DAY",
+                    "type": "temporal",
+                    "title": null
+                  },
+                  "y": {
+                    "field": "VALUE",
+                    "type": "quantitative",
+                    "title": "Admissions"
+                  },
+                  "color": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "title": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        "#29B5E8",
+                        "#FF9F36"
+                      ]
+                    }
+                  },
+                  "strokeDash": {
+                    "field": "SERIES",
+                    "type": "nominal",
+                    "legend": null,
+                    "scale": {
+                      "domain": [
+                        "Actual",
+                        "Forecast"
+                      ],
+                      "range": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          5,
+                          3
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Actual admissions for the last 120 days and the Snowflake ML forecast with its prediction interval (shaded)."
+        },
+        {
+          "tile_id": "forecast-by-service",
+          "type": "chart",
+          "title": "Forecast Admissions by Service Line (next 90d)",
+          "datasources": [
+            "ds-forecast-by-service"
+          ],
+          "spec": {
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "FORECAST_ADMISSIONS",
+                "type": "quantitative",
+                "title": "Forecast admissions"
+              },
+              "y": {
+                "field": "SERVICE_LINE",
+                "type": "nominal",
+                "title": null,
+                "sort": "-x"
+              },
+              "color": {
+                "field": "FORECAST_ADMISSIONS",
+                "type": "quantitative",
+                "legend": null,
+                "scale": {
+                  "scheme": "blues"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "plan-by-priority",
+          "type": "chart",
+          "title": "Overflow Beds & Extra Nurses by Priority",
+          "datasources": [
+            "ds-plan-by-priority"
+          ],
+          "spec": {
+            "transform": [
+              {
+                "fold": [
+                  "OVERFLOW_BEDS",
+                  "EXTRA_NURSES"
+                ],
+                "as": [
+                  "RESOURCE",
+                  "AMOUNT"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "bar",
+              "cornerRadiusEnd": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "PRIORITY",
+                "type": "nominal",
+                "title": null
+              },
+              "xOffset": {
+                "field": "RESOURCE",
+                "type": "nominal"
+              },
+              "y": {
+                "field": "AMOUNT",
+                "type": "quantitative",
+                "title": "Count"
+              },
+              "color": {
+                "field": "RESOURCE",
+                "type": "nominal",
+                "title": null,
+                "scale": {
+                  "range": [
+                    "#29B5E8",
+                    "#FF9F36"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "tile_id": "capacity-plan",
+          "type": "table",
+          "title": "Capacity Plan — Wards at Risk",
+          "datasources": [
+            "ds-capacity-plan"
+          ],
+          "spec": {
+            "columns": [
+              {
+                "field": "PRIORITY"
+              },
+              {
+                "field": "HOSPITAL"
+              },
+              {
+                "field": "DEPARTMENT"
+              },
+              {
+                "field": "PROJ_OCCUPANCY",
+                "format": {
+                  "number": {
+                    "style": "percent",
+                    "precision": 1
+                  }
+                }
+              },
+              {
+                "field": "OVERFLOW_BEDS",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              },
+              {
+                "field": "EXTRA_NURSES",
+                "format": {
+                  "number": {
+                    "precision": 0,
+                    "thousands_sep": true
+                  }
+                }
+              }
+            ],
+            "sort": [
+              {
+                "field": "PROJ_OCCUPANCY",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "spec_version": 2,
+  "spec_revision": 20,
+  "package_version": "2.20.0"
+}

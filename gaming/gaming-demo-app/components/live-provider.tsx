@@ -1,0 +1,116 @@
+'use client';
+
+/**
+ * Live mode: while the app is open (and the tab visible), POST /api/live every 5 seconds.
+ * Each POST asks Snowflake to generate a fresh batch of mobile device events + server health snapshots, so the
+ * data only streams while someone is watching. Turning live mode off stops the calls.
+ */
+import { useQuery } from '@tanstack/react-query';
+import { createContext, useContext, useEffect, useState } from 'react';
+
+export type LiveEvent = {
+  event_id: string;
+  ts: string;
+  title: string;
+  event: string;
+  platform: string;
+  device: string;
+  country: string;
+  revenue: number | null;
+  fps: number;
+  latency: number;
+  lvl: number;
+};
+export type ServerSnap = {
+  cluster_id: number;
+  cluster: string;
+  region: string;
+  title: string;
+  ccu: number;
+  capacity: number;
+  util: number;
+  latency: number;
+  crash: number;
+  payerr: number;
+  alert: string | null;
+  ts: string;
+};
+export type LiveFeed = {
+  totals: {
+    events: number;
+    revenue: number;
+    purchases: number;
+    crashes: number;
+    sessions: number;
+    active_5m: number;
+    avg_fps: number | null;
+    avg_latency: number | null;
+    last_event: string | null;
+  } | null;
+  perMinute: { minute: string; events: number; revenue: number; crashes: number }[];
+  recent: LiveEvent[];
+  servers: ServerSnap[];
+  byEvent: { event: string; n: number }[];
+  serverTime: string;
+  generated?: boolean;
+};
+
+type LiveContextValue = {
+  live: boolean;
+  setLive: (v: boolean) => void;
+  feed: LiveFeed | undefined;
+  error: Error | null;
+  /** Increments every time a new batch lands; pages can key refetches off it. */
+  tick: number;
+};
+
+const LiveContext = createContext<LiveContextValue>({
+  live: true,
+  setLive: () => {},
+  feed: undefined,
+  error: null,
+  tick: 0,
+});
+
+export const LIVE_INTERVAL_MS = 5000;
+
+export function useLive() {
+  return useContext(LiveContext);
+}
+
+export function LiveProvider({ children }: { children: React.ReactNode }) {
+  const [live, setLiveState] = useState(true);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (localStorage.getItem('live') === 'off') setLiveState(false);
+  }, []);
+
+  const setLive = (v: boolean) => {
+    setLiveState(v);
+    localStorage.setItem('live', v ? 'on' : 'off');
+  };
+
+  const { data, error } = useQuery<LiveFeed>({
+    queryKey: ['live', live],
+    queryFn: async () => {
+      const r = await fetch('/api/live', { method: live ? 'POST' : 'GET' });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error ?? 'Live feed failed');
+      return j;
+    },
+    refetchInterval: live ? LIVE_INTERVAL_MS : false,
+    refetchIntervalInBackground: false,
+    staleTime: 0,
+  });
+
+  useEffect(() => {
+    if (data) setTick((t) => t + 1);
+  }, [data]);
+
+  return (
+    <LiveContext.Provider value={{ live, setLive, feed: data, error: error as Error | null, tick }}>
+      {children}
+    </LiveContext.Provider>
+  );
+}
