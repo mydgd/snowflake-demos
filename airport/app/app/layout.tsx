@@ -1,4 +1,5 @@
 import { CopilotProvider } from '@/components/snw/copilot';
+import { DtRefresher } from '@/components/snw/dt-refresher';
 import { AppFooter, AppHeader } from '@/components/snw/header';
 import { QueryProvider } from '@/components/query-provider';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -33,6 +34,7 @@ export default function RootLayout({
           <QueryProvider>
             <I18nProvider>
             <CopilotProvider>
+              <DtRefresher />
               <AppHeader />
               <main className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,32px)] pb-24 pt-6">{children}</main>
               <AppFooter />
