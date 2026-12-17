@@ -11,7 +11,7 @@ url_prefix: airport
 label: "SnowPort Ops Control"
 description: "Live airport operations map, flight board, baggage tracker and ops copilot for SnowPort International (SNW)."
 icon: "public/icon.svg"
-
+not 
 runtime: node
 
 ignore:
